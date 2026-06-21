@@ -1,44 +1,45 @@
 <?php
 
+use App\Http\Controllers\AsesmenController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KnowledgeBaseController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PosisiController;
+use App\Http\Controllers\RankingAkhirController;
+use App\Http\Controllers\RankingAwalController;
+use App\Http\Controllers\RekapController;
 use App\Support\SampleData;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('page.dashboard'));
 
-Route::view('/login', 'pages.login')->name('page.login');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('page.login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login');
+});
 
-Route::get('/dashboard', DashboardController::class)->name('page.dashboard');
+Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-Route::get('/ranking-awal', fn () => view('pages.ranking-awal', [
-    'groupedCandidates' => SampleData::groupedCandidates(),
-    'positions' => SampleData::positions(),
-]))->name('page.ranking-awal');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('page.dashboard');
 
-Route::get('/asesmen', fn () => view('pages.asesmen', [
-    'groupedCandidates' => SampleData::groupedCandidates(),
-    'positions' => SampleData::positions(),
-]))->name('page.asesmen');
+    Route::get('/ranking-awal', RankingAwalController::class)->name('page.ranking-awal');
 
-Route::get('/ranking-akhir', fn () => view('pages.ranking-akhir', [
-    'groupedCandidates' => SampleData::groupedCandidates(),
-    'positions' => SampleData::positions(),
-]))->name('page.ranking-akhir');
+    Route::get('/asesmen', [AsesmenController::class, 'index'])->name('page.asesmen');
+    Route::post('/asesmen/{applicationId}', [AsesmenController::class, 'store'])->name('page.asesmen.store');
 
-Route::get('/rekap', fn () => view('pages.rekap', [
-    'candidates' => SampleData::candidates(),
-    'positions' => SampleData::positions(),
-]))->name('page.rekap');
+    Route::get('/ranking-akhir', RankingAkhirController::class)->name('page.ranking-akhir');
 
-Route::get('/knowledge-base', fn () => view('pages.knowledge-base', [
-    'knowledgeBase' => SampleData::knowledgeBase(),
-    'positions' => SampleData::positions(),
-]))->name('page.knowledge-base');
+    Route::get('/rekap', RekapController::class)->name('page.rekap');
 
-Route::get('/posisi', fn () => view('pages.posisi', [
-    'positions' => SampleData::positions(),
-]))->name('page.posisi');
+    Route::get('/knowledge-base', [KnowledgeBaseController::class, 'index'])->name('page.knowledge-base')->middleware('privilege:knowledge-base');
+    Route::post('/knowledge-base', [KnowledgeBaseController::class, 'store'])->name('page.knowledge-base.store')->middleware('privilege:knowledge-base');
 
-Route::get('/pengguna', fn () => view('pages.pengguna', [
-    'users' => SampleData::users(),
-]))->name('page.pengguna');
+    Route::get('/posisi', [PosisiController::class, 'index'])->name('page.posisi')->middleware('privilege:posisi');
+    Route::post('/posisi', [PosisiController::class, 'store'])->name('page.posisi.store')->middleware('privilege:posisi');
+    Route::get('/posisi/{slug}', [PosisiController::class, 'show'])->name('page.posisi.show')->middleware('privilege:posisi');
+
+    Route::get('/pengguna', fn () => view('pages.pengguna', [
+        'users' => SampleData::users(),
+    ]))->name('page.pengguna')->middleware('privilege:pengguna');
+});
