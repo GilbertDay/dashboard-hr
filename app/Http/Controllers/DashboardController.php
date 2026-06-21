@@ -13,16 +13,20 @@ class DashboardController extends Controller
     public function __invoke()
     {
         $recentApplications = Application::with([
-            'candidate', 'position', 'cvProfile',
-            'initialScreeningResult', 'assessmentResult',
-            'finalResult', 'alternativePositions.position',
+            'candidate',
+            'position',
+            'cvProfile',
+            'initialScreeningResult',
+            'assessmentResult',
+            'finalResult',
+            'alternativePositions.position',
         ])
-        ->orderBy('applied_at', 'desc')
-        ->limit(6)
-        ->get();
+            ->orderBy('applied_at', 'desc')
+            ->limit(6)
+            ->get();
 
         $candidates = $recentApplications
-            ->map(fn ($app) => $this->mapCandidate($app))
+            ->map(fn($app) => $this->mapCandidate($app))
             ->values()
             ->all();
 

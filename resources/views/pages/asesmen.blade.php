@@ -1,0 +1,160 @@
+<x-app-layout title="Input Asesmen" active="asesmen" stage="Tahap 2 — Asesmen Lanjutan">
+
+    @if ($viewMode === 'index')
+        <div class="mb-6">
+            <p class="text-sm text-ink-soft">Pilih posisi untuk menginput skor asesmen (Psikotes, Teknis, Wawancara) bagi kandidat yang telah lolos tahap screening CV.</p>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            @foreach ($positions as $pos)
+                @php
+                    $count = $groupedCounts[$pos['key']] ?? 0;
+                @endphp
+                <div class="card flex flex-col p-5">
+                    <div class="mb-4 flex flex-1 items-start justify-between gap-3">
+                        <div>
+                            <h3 class="font-display text-lg font-semibold leading-tight text-ink">{{ $pos['title'] }}</h3>
+                            <p class="mt-1 text-xs text-ink-soft">{{ $pos['department'] }}</p>
+                        </div>
+                        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-200">
+                            <x-icon name="users" class="h-5 w-5" />
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5 shrink-0">
+                        <div class="inline-flex items-center gap-1.5 rounded-full border border-success-200 bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
+                            <span class="h-1.5 w-1.5 rounded-full bg-success-500"></span>
+                            {{ $count }} kandidat lolos screening
+                        </div>
+                    </div>
+
+                    <a href="{{ route('page.asesmen', ['posisi' => $pos['key']]) }}"
+                       class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90">
+                        Input Skor Asesmen <x-icon name="arrow-right" class="h-4 w-4" />
+                    </a>
+                </div>
+            @endforeach
+        </div>
+
+    @else
+        {{-- Detail Mode --}}
+        @php
+            $weightTotal = array_sum($position['weights']);
+        @endphp
+
+        <div class="mb-6 flex items-center justify-between">
+            <a href="{{ route('page.asesmen') }}" class="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
+                <x-icon name="arrow-left" class="h-4 w-4" /> Kembali ke Daftar Posisi
+            </a>
+        </div>
+
+        <section class="mb-10">
+            {{-- Position header --}}
+            <div class="mb-4 flex items-center gap-3">
+                <div class="flex-1 border-t border-line"></div>
+                <div class="flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-1.5">
+                    <span class="font-display text-sm font-semibold text-ink">{{ $position['title'] }}</span>
+                    <span class="text-ink-soft/40">·</span>
+                    <span class="text-xs text-ink-soft">{{ count($candidates) }} kandidat lolos</span>
+                </div>
+                <div class="flex-1 border-t border-line"></div>
+            </div>
+
+            @if (session('success'))
+                <div class="mb-4 flex items-center gap-2 rounded-xl border border-success-500/30 bg-success-50 px-4 py-3 text-sm text-success-700">
+                    <x-icon name="check-circle" class="h-5 w-5 shrink-0" />
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            {{-- Bobot evaluasi reminder --}}
+            <div class="mb-4 rounded-xl border {{ $weightTotal === 100 ? 'border-brand-200 bg-brand-50' : 'border-line bg-canvas' }} p-4">
+                <p class="mb-3 text-xs font-semibold uppercase tracking-wide {{ $weightTotal === 100 ? 'text-brand-700' : 'text-ink-soft' }}">
+                    Bobot Evaluasi — {{ $position['title'] }}
+                    @if ($weightTotal === 0)
+                        <span class="ml-2 font-normal normal-case">(belum dikonfigurasi — atur di <a href="{{ route('page.posisi') }}" class="underline hover:no-underline">Posisi & Bobot</a>)</span>
+                    @elseif ($weightTotal !== 100)
+                        <span class="ml-2 font-normal normal-case text-danger-600">(total {{ $weightTotal }}% — belum valid)</span>
+                    @endif
+                </p>
+                <div class="grid gap-2 sm:grid-cols-4">
+                    @foreach ($position['weights'] as $label => $w)
+                        <div class="text-center">
+                            <p class="font-display text-xl font-semibold {{ $weightTotal === 100 ? 'text-brand-900' : 'text-ink-soft' }}">{{ $w }}%</p>
+                            <p class="text-xs {{ $weightTotal === 100 ? 'text-brand-700' : 'text-ink-soft/70' }}">{{ $label }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Form skor per kandidat --}}
+            <div class="space-y-3">
+                @foreach ($candidates as $c)
+                    @php
+                        $catV = match ($c['category']) { 'Highly Recommended' => 'success', 'Recommended' => 'info', default => 'danger' };
+                        $hasScores = ! is_null($c['assessment']['psikotes']);
+                    @endphp
+
+                    <div class="card overflow-hidden" id="kandidat-{{ $c['id'] }}">
+                        <div class="flex items-center gap-4 border-b border-line px-5 py-4">
+                            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 font-display text-base font-semibold text-brand-800">{{ $c['initials'] }}</div>
+                            <div class="min-w-0 flex-1">
+                                <p class="font-display font-semibold text-ink">{{ $c['name'] }}</p>
+                                <p class="text-xs text-ink-soft">{{ $c['education'] }} · {{ $c['experience'] }} · CV Match: <span class="font-semibold text-ink">{{ $c['cvScore'] }}</span></p>
+                            </div>
+                            <x-badge :variant="$catV" dot>{{ $c['category'] }}</x-badge>
+                            @if ($hasScores)
+                                <x-badge variant="success"><x-icon name="check" class="h-3 w-3" /> Skor tersimpan</x-badge>
+                            @else
+                                <x-badge variant="neutral">Menunggu input</x-badge>
+                            @endif
+                        </div>
+
+                        <div class="border-t border-line bg-surface p-5">
+                            <form method="POST" action="{{ route('page.asesmen.store', $c['id']) }}" x-data="{ loading: false }" @submit="loading = true">
+                                @csrf
+                                <div class="mb-4 grid gap-5 md:grid-cols-3">
+                                    <div>
+                                        <label class="mb-1.5 block text-sm font-medium text-ink">Skor Psikotes <span class="text-ink-soft/60">(0–100)</span></label>
+                                        <input type="number" step="0.01" min="0" max="100" name="psychotest_score" value="{{ $c['assessment']['psikotes'] ?? '' }}"
+                                            class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                                            placeholder="Belum diisi">
+                                    </div>
+                                    <div>
+                                        <label class="mb-1.5 block text-sm font-medium text-ink">Skor Tes Teknis <span class="text-ink-soft/60">(0–100)</span></label>
+                                        <input type="number" step="0.01" min="0" max="100" name="technical_score" value="{{ $c['assessment']['teknis'] ?? '' }}"
+                                            class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                                            placeholder="Belum diisi">
+                                    </div>
+                                    <div>
+                                        <label class="mb-1.5 block text-sm font-medium text-ink">Skor Wawancara <span class="text-ink-soft/60">(0–100)</span></label>
+                                        <input type="number" step="0.01" min="0" max="100" name="interview_score" value="{{ $c['assessment']['wawancara'] ?? '' }}"
+                                            class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                                            placeholder="Belum diisi">
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-end">
+                                    <button type="submit" x-bind:disabled="loading"
+                                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50">
+                                        <span x-show="!loading" class="flex items-center gap-1.5"><x-icon name="check" class="h-4 w-4" /> Simpan Skor</span>
+                                        <span x-show="loading" x-cloak class="flex items-center gap-1.5"><x-icon name="refresh" class="h-4 w-4 animate-spin" /> Menyimpan...</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            
+            <div class="mt-4 flex items-center justify-between rounded-xl border border-dashed border-brand-200 bg-brand-50/60 p-4">
+                <p class="text-sm font-medium text-ink">Semua skor <span class="font-bold">{{ $position['title'] }}</span> telah diinput?</p>
+                <a href="{{ route('page.ranking-akhir', ['posisi' => $position['key']]) }}"
+                   class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-400 px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-brand-500">
+                    <x-icon name="refresh" class="h-4 w-4" /> Picu AI Scoring Final
+                </a>
+            </div>
+        </section>
+    @endif
+
+</x-app-layout>
