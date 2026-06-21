@@ -26,7 +26,7 @@ class PositionSeeder extends Seeder
                 'created_at'           => now(),
             ]);
 
-            // Bobot evaluasi — semua 0 (belum dikonfigurasi oleh HR Admin)
+            // Bobot evaluasi - semua 0 (belum dikonfigurasi oleh HR Admin)
             $weights = $pos['weights'];
             DB::table('evaluation_weights')->insert([
                 'id'                       => Str::uuid()->toString(),

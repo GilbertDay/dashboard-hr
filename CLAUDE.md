@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-HR Recruitment Dashboard for **PT Cita Rasa Mendunia** — a Laravel 12 thesis project. UI-first phase: all pages use static data from `app/Support/SampleData.php` (no DB migrations needed yet). Uses SQLite for local dev and testing.
+HR Recruitment Dashboard for **PT Cita Rasa Mendunia** - a Laravel 12 thesis project. UI-first phase: all pages use static data from `app/Support/SampleData.php` (no DB migrations needed yet). Uses SQLite for local dev and testing.
 
 ## Commands
 
@@ -51,7 +51,7 @@ Standard Laravel MVC structure. Key conventions for this project:
 - **Database:** SQLite (`database/database.sqlite`) for local dev; tests use in-memory SQLite (`:memory:`) configured in `phpunit.xml`.
 - **Frontend:** Vite + Tailwind CSS v4 (`@tailwindcss/vite` plugin). Entry points are `resources/css/app.css` and `resources/js/app.js`.
 - **Routing:** `routes/web.php` for HTTP routes; `routes/console.php` for Artisan commands.
-- **Testing:** PHPUnit with two suites — `tests/Unit/` and `tests/Feature/`. Feature tests run against in-memory SQLite; no external services needed.
+- **Testing:** PHPUnit with two suites - `tests/Unit/` and `tests/Feature/`. Feature tests run against in-memory SQLite; no external services needed.
 - **Queues:** Default connection is `sync` in tests; configure a real driver in `.env` for production use.
 - **Static data:** All pages pull from `app/Support/SampleData.php` via static methods (`candidates()`, `groupedCandidates()`, `positions()`, `knowledgeBase()`, `users()`).
 
@@ -59,16 +59,16 @@ Standard Laravel MVC structure. Key conventions for this project:
 
 ## Routing & Pages
 
-All routes are GET closures in `routes/web.php` — no controller class, data passed inline from `SampleData`.
+All routes are GET closures in `routes/web.php` - no controller class, data passed inline from `SampleData`.
 
 | Route name | URL | View | Data passed | Fungsi halaman |
 |---|---|---|---|---|
-| — | `/` | redirect | — | Redirect ke dashboard |
-| `page.login` | `/login` | `pages.login` | — | Halaman login standalone (tanpa sidebar); form AU, belum ada logika auth |
+| - | `/` | redirect | - | Redirect ke dashboard |
+| `page.login` | `/login` | `pages.login` | - | Halaman login standalone (tanpa sidebar); form AU, belum ada logika auth |
 | `page.dashboard` | `/dashboard` | `pages.dashboard` | `candidates`, `positions`, `knowledgeBase` | Overview rekrutmen: 4 stat card (total kandidat, posisi aktif, menunggu asesmen, highly recommended), funnel 3 tahap dengan progress bar, tabel 6 kandidat terbaru, status indexing Knowledge Base |
-| `page.ranking-awal` | `/ranking-awal` | `pages.ranking-awal` | `groupedCandidates`, `positions` | **Tahap 1 — Screening CV.** Daftar kandidat dikelompokkan per posisi; tiap posisi punya featured card (rank #1) + 4 kartu biasa; filter bar (posisi/urutan/kategori); tombol "Loloskan ke asesmen" |
-| `page.asesmen` | `/asesmen` | `pages.asesmen` | `groupedCandidates`, `positions` | **Tahap 2 — Input Asesmen.** Form input skor psikotes/teknis/wawancara per kandidat yang lolos (bukan Not Recommended); dikelompokkan per posisi; banner bobot evaluasi (peringatan jika belum dikonfigurasi); tombol "Simpan Skor" |
-| `page.ranking-akhir` | `/ranking-akhir` | `pages.ranking-akhir` | `groupedCandidates`, `positions` | **Tahap 3 — Ranking Akhir.** Hasil scoring final dikelompokkan per posisi; mini summary (Highly/Recommended/Not count); breakdown bar skor per komponen; reasoning final AI; rekomendasi posisi alternatif; tombol export PDF/Excel |
+| `page.ranking-awal` | `/ranking-awal` | `pages.ranking-awal` | `groupedCandidates`, `positions` | **Tahap 1 - Screening CV.** Daftar kandidat dikelompokkan per posisi; tiap posisi punya featured card (rank #1) + 4 kartu biasa; filter bar (posisi/urutan/kategori); tombol "Loloskan ke asesmen" |
+| `page.asesmen` | `/asesmen` | `pages.asesmen` | `groupedCandidates`, `positions` | **Tahap 2 - Input Asesmen.** Form input skor psikotes/teknis/wawancara per kandidat yang lolos (bukan Not Recommended); dikelompokkan per posisi; banner bobot evaluasi (peringatan jika belum dikonfigurasi); tombol "Simpan Skor" |
+| `page.ranking-akhir` | `/ranking-akhir` | `pages.ranking-akhir` | `groupedCandidates`, `positions` | **Tahap 3 - Ranking Akhir.** Hasil scoring final dikelompokkan per posisi; mini summary (Highly/Recommended/Not count); breakdown bar skor per komponen; reasoning final AI; rekomendasi posisi alternatif; tombol export PDF/Excel |
 | `page.rekap` | `/rekap` | `pages.rekap` | `candidates`, `positions` | **Rekap & Insight.** Tabel 15 kandidat semua posisi dengan semua kolom skor; AI insight card per posisi (3 kartu) dengan ringkasan narasi evaluasi |
 | `page.knowledge-base` | `/knowledge-base` | `pages.knowledge-base` | `knowledgeBase`, `positions` | Manajemen Knowledge Base untuk AI: tab filter (Semua/Job Description/Kompetensi/Persyaratan/Kriteria); kartu konten dengan status indexing (Terindeks/Proses/Gagal); tombol upload/edit |
 | `page.posisi` | `/posisi` | `pages.posisi` | `positions` | Konfigurasi posisi dan bobot evaluasi; card per posisi berisi skills, persyaratan, weight-bar 4 komponen (CV/Psikotes/Teknis/Wawancara); indikator validasi (belum dikonfigurasi/error/valid 100%); tombol "Edit Bobot" |
@@ -85,7 +85,7 @@ Token didefinisikan di blok `@theme` dalam `resources/css/app.css`:
 ## Interactive
 Using Apline JS and Tailwind CSS v4 (`@tailwindcss/vite` plugin).
 
-### Brand (Gold — #ddb449)
+### Brand (Gold - #ddb449)
 
 | Token | Hex | Penggunaan |
 |---|---|---|
@@ -93,13 +93,13 @@ Using Apline JS and Tailwind CSS v4 (`@tailwindcss/vite` plugin).
 | `brand-100` | `#f8efc9` | Avatar background, badge background |
 | `brand-200` | `#f2e09b` | Border aksen, dashed border |
 | `brand-300` | `#e9cb66` | Border fokus input |
-| `brand-400` | `#ddb449` | **Warna brand utama** — progress bar, tombol aksi, accent |
+| `brand-400` | `#ddb449` | **Warna brand utama** - progress bar, tombol aksi, accent |
 | `brand-500` | `#d2a233` | Hover state brand button |
-| `brand-600` | `#b9852a` | — |
+| `brand-600` | `#b9852a` | - |
 | `brand-700` | `#966426` | Teks aksen brand, label AI insight |
 | `brand-800` | `#7c5025` | Teks di atas brand-100 background |
 | `brand-900` | `#6a4322` | Teks bold di atas brand-50 background |
-| `brand-950` | `#3d2410` | — |
+| `brand-950` | `#3d2410` | - |
 
 ### Warm Neutrals
 
@@ -121,16 +121,16 @@ Using Apline JS and Tailwind CSS v4 (`@tailwindcss/vite` plugin).
 | | `success-500` | `#6f8a3f` | Warna bar progress Tahap 3 |
 | | `success-700` | `#4f6529` | Teks badge, ikon success |
 | **Info** (gold muted) | `info-50` | `#fdf9ec` | Background badge Recommended |
-| | `info-500` | `#c79330` | — |
+| | `info-500` | `#c79330` | - |
 | | `info-700` | `#8a6420` | Teks badge Recommended |
 | **Danger** (brick red) | `danger-50` | `#fbf0ec` | Background badge Not Recommended |
-| | `danger-500` | `#b4543a` | — |
+| | `danger-500` | `#b4543a` | - |
 | | `danger-700` | `#8a3d29` | Teks badge Not Recommended, pesan error bobot |
 
 ### Komponen Global
 
-- **`.card`** — `bg-surface border border-line rounded-2xl` + shadow halus; dipakai di semua kartu konten
-- **`font-display`** — utility untuk mengaktifkan font Syne (`var(--font-display)`)
+- **`.card`** - `bg-surface border border-line rounded-2xl` + shadow halus; dipakai di semua kartu konten
+- **`font-display`** - utility untuk mengaktifkan font Syne (`var(--font-display)`)
 
 ---
 
@@ -157,7 +157,7 @@ Semua di `resources/views/components/`:
 |---|---|---|
 | `candidates()` | `array[]` | 15 kandidat flat (3 posisi × 5 kandidat) |
 | `groupedCandidates()` | `array<string, array[]>` | Kandidat dikelompokkan by `positionKey` |
-| `positions()` | `array[]` | 3 posisi: Manager Operasional Restoran, Crew Store, Cook Resto — bobot semua `0` (belum dikonfigurasi) |
+| `positions()` | `array[]` | 3 posisi: Manager Operasional Restoran, Crew Store, Cook Resto - bobot semua `0` (belum dikonfigurasi) |
 | `knowledgeBase()` | `array[]` | 7 entri KB dengan status Terindeks/Proses/Gagal |
 | `users()` | `array[]` | 3 user HR (1 Admin, 2 Staff) |
 

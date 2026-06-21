@@ -94,9 +94,9 @@ class CandidateSeeder extends Seeder
                 'ai_reasoning'     => $c['reasoning'],
                 'retrieval_context' => json_encode([
                     'documents_used' => [
-                        'Job Description — ' . $c['position'],
-                        'Standar Kompetensi — ' . $c['position'],
-                        'Persyaratan Minimum — ' . $c['position'],
+                        'Job Description - ' . $c['position'],
+                        'Standar Kompetensi - ' . $c['position'],
+                        'Persyaratan Minimum - ' . $c['position'],
                     ],
                     'similarity_scores' => [0.92, 0.87, 0.85],
                 ]),
@@ -106,8 +106,8 @@ class CandidateSeeder extends Seeder
             // ─── 5. assessment_results (hanya jika ada skor asesmen) ────
             $assessment = $c['assessment'];
             $hasAssessment = $assessment['psikotes'] !== null
-                          || $assessment['teknis'] !== null
-                          || $assessment['wawancara'] !== null;
+                || $assessment['teknis'] !== null
+                || $assessment['wawancara'] !== null;
 
             if ($hasAssessment) {
                 DB::table('assessment_results')->insert([

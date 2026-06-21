@@ -20,7 +20,8 @@
                 <div class="flex items-center gap-3">
                     @php $statusVariant = $pos['status'] === 'Dibuka' ? 'success' : 'neutral'; @endphp
                     <x-badge :variant="$statusVariant" dot>{{ $pos['status'] }}</x-badge>
-                    <button class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-3 text-xs font-semibold text-brand-800 hover:bg-brand-100">
+                    <button
+                        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-brand-300 bg-brand-50 px-3 text-xs font-semibold text-brand-800 hover:bg-brand-100">
                         <x-icon name="edit" class="h-3.5 w-3.5" /> Edit Bobot
                     </button>
                 </div>
@@ -36,7 +37,8 @@
                 <p class="mb-3 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Skills / Kompetensi</p>
                 <div class="flex flex-wrap gap-2">
                     @foreach ($pos['skills'] as $skill)
-                        <span class="rounded-lg bg-canvas px-2.5 py-1 text-xs font-medium text-ink-soft ring-1 ring-inset ring-line">{{ $skill }}</span>
+                        <span
+                            class="rounded-lg bg-canvas px-2.5 py-1 text-xs font-medium text-ink-soft ring-1 ring-inset ring-line">{{ $skill }}</span>
                     @endforeach
                 </div>
             </div>
@@ -84,9 +86,12 @@
         {{-- Bobot Evaluasi --}}
         @php
             $total = array_sum($pos['weights']);
-            $totalBg = $total === 100
-                ? 'bg-success-50 text-success-700 ring-success-500/20'
-                : ($total === 0 ? 'bg-canvas text-ink-soft ring-line' : 'bg-danger-50 text-danger-700 ring-danger-500/20');
+            $totalBg =
+                $total === 100
+                    ? 'bg-success-50 text-success-700 ring-success-500/20'
+                    : ($total === 0
+                        ? 'bg-canvas text-ink-soft ring-line'
+                        : 'bg-danger-50 text-danger-700 ring-danger-500/20');
         @endphp
         <div class="px-6 py-5">
             <div class="mb-4 flex items-center justify-between">
@@ -103,19 +108,22 @@
             </div>
 
             @if ($total === 0)
-                <div class="mt-4 flex items-center gap-1.5 rounded-lg border border-dashed border-brand-200 bg-brand-50/60 px-3 py-2.5 text-xs text-brand-700">
+                <div
+                    class="mt-4 flex items-center gap-1.5 rounded-lg border border-dashed border-brand-200 bg-brand-50/60 px-3 py-2.5 text-xs text-brand-700">
                     <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
                     Bobot belum dikonfigurasi. Klik tombol Edit Bobot untuk mengisi.
                 </div>
             @elseif ($total !== 100)
-                <div class="mt-4 flex items-center gap-1.5 rounded-lg bg-danger-50 px-3 py-2.5 text-xs text-danger-700 ring-1 ring-inset ring-danger-500/20">
+                <div
+                    class="mt-4 flex items-center gap-1.5 rounded-lg bg-danger-50 px-3 py-2.5 text-xs text-danger-700 ring-1 ring-inset ring-danger-500/20">
                     <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
-                    Total bobot {{ $total }}% — harus 100%.
+                    Total bobot {{ $total }}% - harus 100%.
                 </div>
             @else
-                <div class="mt-4 flex items-center gap-1.5 rounded-lg bg-success-50 px-3 py-2.5 text-xs text-success-700 ring-1 ring-inset ring-success-500/20">
+                <div
+                    class="mt-4 flex items-center gap-1.5 rounded-lg bg-success-50 px-3 py-2.5 text-xs text-success-700 ring-1 ring-inset ring-success-500/20">
                     <x-icon name="check-circle" class="h-3.5 w-3.5 shrink-0" />
-                    Bobot valid — siap digunakan untuk Tahap 3.
+                    Bobot valid - siap digunakan untuk Tahap 3.
                 </div>
             @endif
         </div>
@@ -123,7 +131,7 @@
         {{-- Footer actions --}}
         <div class="flex items-center gap-3 border-t border-line px-6 py-4">
             <a href="{{ route('page.posisi') }}"
-               class="inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm font-medium text-ink-soft hover:text-ink">
+                class="inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm font-medium text-ink-soft hover:text-ink">
                 Kembali
             </a>
         </div>

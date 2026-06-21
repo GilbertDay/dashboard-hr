@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * Urutan penting — tabel parent harus di-seed sebelum tabel child:
+     * Urutan penting - tabel parent harus di-seed sebelum tabel child:
      *   1. system_settings (standalone)
      *   2. hr_users (standalone)
      *   3. positions + evaluation_weights

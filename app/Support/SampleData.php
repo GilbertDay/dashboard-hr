@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Data contoh statis — 3 posisi × 5 kandidat = 15 kandidat total.
+ * Data contoh statis - 3 posisi × 5 kandidat = 15 kandidat total.
  * Bobot evaluasi semua 0 (dikonfigurasi HR Admin via halaman Posisi & Bobot).
  */
 class SampleData
@@ -28,7 +28,7 @@ class SampleData
                 'cvScore' => 91,
                 'rank' => 1,
                 'category' => 'Highly Recommended',
-                'reasoning' => 'Profil Rizky sangat selaras dengan seluruh kriteria posisi Manager Operasional. Pengalaman 7 tahun di industri F&B — termasuk 3 tahun sebagai Assistant Manager di jaringan restoran nasional — membuktikan penguasaan P&L, kontrol COGS, dan manajemen tim lintas shift. Sertifikasi Hospitality Management dan rekam jejak pencapaian target penjualan menjadi pembeda kuat dibanding kandidat lain. Seluruh persyaratan minimum terpenuhi dengan sangat baik.',
+                'reasoning' => 'Profil Rizky sangat selaras dengan seluruh kriteria posisi Manager Operasional. Pengalaman 7 tahun di industri F&B - termasuk 3 tahun sebagai Assistant Manager di jaringan restoran nasional - membuktikan penguasaan P&L, kontrol COGS, dan manajemen tim lintas shift. Sertifikasi Hospitality Management dan rekam jejak pencapaian target penjualan menjadi pembeda kuat dibanding kandidat lain. Seluruh persyaratan minimum terpenuhi dengan sangat baik.',
                 'altPosition' => null,
                 'altScore' => null,
                 'tags' => ['Restaurant Management', 'Hospitality Management', 'CRM'],
@@ -37,7 +37,7 @@ class SampleData
                 'finalScore' => 90,
                 'finalRank' => 1,
                 'finalCategory' => 'Highly Recommended',
-                'finalReasoning' => 'Skor akhir gabungan menempati peringkat teratas. Konsistensi nilai tinggi di semua komponen asesmen — psikotes 89, teknis 92, wawancara 88 — mengkonfirmasi kesiapan langsung memimpin operasional restoran. Sangat direkomendasikan untuk diteruskan ke tahap penawaran.',
+                'finalReasoning' => 'Skor akhir gabungan menempati peringkat teratas. Konsistensi nilai tinggi di semua komponen asesmen - psikotes 89, teknis 92, wawancara 88 - mengkonfirmasi kesiapan langsung memimpin operasional restoran. Sangat direkomendasikan untuk diteruskan ke tahap penawaran.',
             ],
             [
                 'id' => 2,
@@ -120,7 +120,7 @@ class SampleData
                 'cvScore' => 52,
                 'rank' => 5,
                 'category' => 'Not Recommended',
-                'reasoning' => 'Latar belakang Teknik Industri tidak relevan dengan posisi Manager Operasional Restoran. Seluruh pengalaman 3 tahun berada di sektor manufaktur — jauh dari kebutuhan industri F&B. Persyaratan minimum pengalaman 5–10 tahun tidak terpenuhi. Tidak ada bukti kompetensi dalam hospitality, manajemen dapur, atau layanan pelanggan.',
+                'reasoning' => 'Latar belakang Teknik Industri tidak relevan dengan posisi Manager Operasional Restoran. Seluruh pengalaman 3 tahun berada di sektor manufaktur - jauh dari kebutuhan industri F&B. Persyaratan minimum pengalaman 5–10 tahun tidak terpenuhi. Tidak ada bukti kompetensi dalam hospitality, manajemen dapur, atau layanan pelanggan.',
                 'altPosition' => 'Crew Store',
                 'altScore' => 61,
                 'tags' => ['Tidak Relevan', 'Entry Level'],
@@ -264,7 +264,7 @@ class SampleData
                 'cvScore' => 94,
                 'rank' => 1,
                 'category' => 'Highly Recommended',
-                'reasoning' => 'Profil Agus sangat sesuai dengan seluruh persyaratan dan kriteria posisi Cook Resto. Spesialisasi Chinese cuisine dari SMK Tata Boga, pengalaman 2,5 tahun di restoran Chinese ternama di Yogyakarta, serta usia 26 tahun jauh di bawah batas maksimal 30 tahun. Berdomisili di Sleman — sangat dekat dengan lokasi penempatan Godean. Bersedia bekerja shifting, sehat jasmani dan rohani, dan memiliki pemahaman kuat tentang kebersihan area dapur. Semua kriteria terpenuhi dengan unggul.',
+                'reasoning' => 'Profil Agus sangat sesuai dengan seluruh persyaratan dan kriteria posisi Cook Resto. Spesialisasi Chinese cuisine dari SMK Tata Boga, pengalaman 2,5 tahun di restoran Chinese ternama di Yogyakarta, serta usia 26 tahun jauh di bawah batas maksimal 30 tahun. Berdomisili di Sleman - sangat dekat dengan lokasi penempatan Godean. Bersedia bekerja shifting, sehat jasmani dan rohani, dan memiliki pemahaman kuat tentang kebersihan area dapur. Semua kriteria terpenuhi dengan unggul.',
                 'altPosition' => null,
                 'altScore' => null,
                 'tags' => ['Cook Chinese Cuisine', 'Food Safety', 'Kitchen Hygiene'],
@@ -310,7 +310,7 @@ class SampleData
                 'cvScore' => 73,
                 'rank' => 3,
                 'category' => 'Recommended',
-                'reasoning' => 'Pengalaman 1,5 tahun memenuhi persyaratan minimum dan menunjukkan kemampuan menyiapkan bahan baku serta menjaga kebersihan dapur. Usia 28 tahun masih dalam batas maksimal 30 tahun. Bersedia bekerja shifting dan berdomisili di Sleman. Kelemahan: tidak berlatar SMK Tata Boga dan belum terekspos pada Chinese cuisine secara formal — memerlukan orientasi lebih intensif.',
+                'reasoning' => 'Pengalaman 1,5 tahun memenuhi persyaratan minimum dan menunjukkan kemampuan menyiapkan bahan baku serta menjaga kebersihan dapur. Usia 28 tahun masih dalam batas maksimal 30 tahun. Bersedia bekerja shifting dan berdomisili di Sleman. Kelemahan: tidak berlatar SMK Tata Boga dan belum terekspos pada Chinese cuisine secara formal - memerlukan orientasi lebih intensif.',
                 'altPosition' => null,
                 'altScore' => null,
                 'tags' => ['Cook', 'Bahan Baku', 'Kitchen Hygiene'],
@@ -333,7 +333,7 @@ class SampleData
                 'cvScore' => 67,
                 'rank' => 4,
                 'category' => 'Recommended',
-                'reasoning' => 'Berlatar belakang SMK Tata Boga namun pengalaman masih 1 tahun dan terbatas di kantin institusi pendidikan — standar yang berbeda dari restoran komersial. Domisili di Godean merupakan keunggulan signifikan untuk penempatan tanpa relokasi. Perlu pengembangan skill memasak untuk standar restoran dan pemahaman lebih dalam tentang Chinese cuisine.',
+                'reasoning' => 'Berlatar belakang SMK Tata Boga namun pengalaman masih 1 tahun dan terbatas di kantin institusi pendidikan - standar yang berbeda dari restoran komersial. Domisili di Godean merupakan keunggulan signifikan untuk penempatan tanpa relokasi. Perlu pengembangan skill memasak untuk standar restoran dan pemahaman lebih dalam tentang Chinese cuisine.',
                 'altPosition' => null,
                 'altScore' => null,
                 'tags' => ['Cook', 'Food Safety'],
@@ -468,13 +468,13 @@ class SampleData
     public static function knowledgeBase(): array
     {
         return [
-            ['type' => 'Job Description', 'title' => 'Deskripsi Jabatan — Manager Operasional Restoran', 'position' => 'Manager Operasional Restoran', 'updated' => '2 hari lalu', 'status' => 'Terindeks', 'chunks' => 14],
-            ['type' => 'Kompetensi', 'title' => 'Standar Kompetensi — Manajemen & Kepemimpinan', 'position' => 'Manager Operasional Restoran', 'updated' => '2 hari lalu', 'status' => 'Terindeks', 'chunks' => 9],
-            ['type' => 'Persyaratan', 'title' => 'Persyaratan Minimum — Manager Operasional', 'position' => 'Manager Operasional Restoran', 'updated' => '3 hari lalu', 'status' => 'Terindeks', 'chunks' => 6],
-            ['type' => 'Job Description', 'title' => 'Deskripsi Jabatan — Crew Store', 'position' => 'Crew Store', 'updated' => '3 hari lalu', 'status' => 'Terindeks', 'chunks' => 11],
-            ['type' => 'Kriteria', 'title' => 'Kriteria Penilaian CV — Crew Store', 'position' => 'Crew Store', 'updated' => '4 hari lalu', 'status' => 'Proses', 'chunks' => 0],
-            ['type' => 'Job Description', 'title' => 'Deskripsi Jabatan — Cook Resto', 'position' => 'Cook Resto', 'updated' => '1 hari lalu', 'status' => 'Terindeks', 'chunks' => 7],
-            ['type' => 'Persyaratan', 'title' => 'Persyaratan Minimum — Cook Resto (termasuk batas usia)', 'position' => 'Cook Resto', 'updated' => '1 hari lalu', 'status' => 'Gagal', 'chunks' => 0],
+            ['type' => 'Job Description', 'title' => 'Deskripsi Jabatan - Manager Operasional Restoran', 'position' => 'Manager Operasional Restoran', 'updated' => '2 hari lalu', 'status' => 'Terindeks', 'chunks' => 14],
+            ['type' => 'Kompetensi', 'title' => 'Standar Kompetensi - Manajemen & Kepemimpinan', 'position' => 'Manager Operasional Restoran', 'updated' => '2 hari lalu', 'status' => 'Terindeks', 'chunks' => 9],
+            ['type' => 'Persyaratan', 'title' => 'Persyaratan Minimum - Manager Operasional', 'position' => 'Manager Operasional Restoran', 'updated' => '3 hari lalu', 'status' => 'Terindeks', 'chunks' => 6],
+            ['type' => 'Job Description', 'title' => 'Deskripsi Jabatan - Crew Store', 'position' => 'Crew Store', 'updated' => '3 hari lalu', 'status' => 'Terindeks', 'chunks' => 11],
+            ['type' => 'Kriteria', 'title' => 'Kriteria Penilaian CV - Crew Store', 'position' => 'Crew Store', 'updated' => '4 hari lalu', 'status' => 'Proses', 'chunks' => 0],
+            ['type' => 'Job Description', 'title' => 'Deskripsi Jabatan - Cook Resto', 'position' => 'Cook Resto', 'updated' => '1 hari lalu', 'status' => 'Terindeks', 'chunks' => 7],
+            ['type' => 'Persyaratan', 'title' => 'Persyaratan Minimum - Cook Resto (termasuk batas usia)', 'position' => 'Cook Resto', 'updated' => '1 hari lalu', 'status' => 'Gagal', 'chunks' => 0],
         ];
     }
 

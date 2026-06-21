@@ -1,4 +1,4 @@
-<x-app-layout title="Ranking Awal" active="ranking-awal" stage="Tahap 1 — Screening CV">
+<x-app-layout title="Ranking Awal" active="ranking-awal" stage="Tahap 1 - Screening CV">
 
     @if ($viewMode === 'index')
         <div class="mb-6">

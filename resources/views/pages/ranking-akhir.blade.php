@@ -1,15 +1,18 @@
-<x-app-layout title="Ranking Akhir" active="ranking-akhir" stage="Tahap 3 — Rekomendasi Final">
+<x-app-layout title="Ranking Akhir" active="ranking-akhir" stage="Tahap 3 - Rekomendasi Final">
 
-    <div class="mb-5 flex items-center justify-between rounded-xl border border-success-500/30 bg-success-50 px-5 py-3.5">
+    <div
+        class="mb-5 flex items-center justify-between rounded-xl border border-success-500/30 bg-success-50 px-5 py-3.5">
         <div class="flex items-center gap-2 text-sm text-success-700">
             <x-icon name="check-circle" class="h-5 w-5" />
-            <span>AI Scoring Final selesai diproses — <strong>{{ now()->format('d M Y, H:i') }}</strong></span>
+            <span>AI Scoring Final selesai diproses - <strong>{{ now()->format('d M Y, H:i') }}</strong></span>
         </div>
         <div class="flex items-center gap-2">
-            <button class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-canvas">
+            <button
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-canvas">
                 <x-icon name="download" class="h-4 w-4" /> Export PDF
             </button>
-            <button class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-canvas">
+            <button
+                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-canvas">
                 <x-icon name="download" class="h-4 w-4" /> Export Excel
             </button>
         </div>
@@ -17,7 +20,8 @@
 
     @if ($viewMode === 'index')
         <div class="mb-6">
-            <p class="text-sm text-ink-soft">Pilih posisi untuk melihat hasil akhir *AI Scoring* dan rekomendasi kandidat.</p>
+            <p class="text-sm text-ink-soft">Pilih posisi untuk melihat hasil akhir *AI Scoring* dan rekomendasi
+                kandidat.</p>
         </div>
 
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -28,41 +32,48 @@
                 <div class="card flex flex-col p-5">
                     <div class="mb-4 flex flex-1 items-start justify-between gap-3">
                         <div>
-                            <h3 class="font-display text-lg font-semibold leading-tight text-ink">{{ $pos['title'] }}</h3>
+                            <h3 class="font-display text-lg font-semibold leading-tight text-ink">{{ $pos['title'] }}
+                            </h3>
                             <p class="mt-1 text-xs text-ink-soft">{{ $pos['department'] }}</p>
                         </div>
-                        <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-200">
+                        <div
+                            class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-200">
                             <x-icon name="award" class="h-5 w-5" />
                         </div>
                     </div>
-                    
+
                     <div class="mb-5 grid shrink-0 grid-cols-3 gap-2">
-                        <div class="flex h-16 flex-col items-center justify-center rounded-lg bg-success-50 text-center ring-1 ring-inset ring-success-500/20">
-                            <p class="font-display text-lg font-semibold leading-none text-ink">{{ $stats['highly'] }}</p>
+                        <div
+                            class="flex h-16 flex-col items-center justify-center rounded-lg bg-success-50 text-center ring-1 ring-inset ring-success-500/20">
+                            <p class="font-display text-lg font-semibold leading-none text-ink">{{ $stats['highly'] }}
+                            </p>
                             <p class="mt-1 text-[10px] text-success-700">Highly</p>
                         </div>
-                        <div class="flex h-16 flex-col items-center justify-center rounded-lg bg-info-50 text-center ring-1 ring-inset ring-info-500/25">
+                        <div
+                            class="flex h-16 flex-col items-center justify-center rounded-lg bg-info-50 text-center ring-1 ring-inset ring-info-500/25">
                             <p class="font-display text-lg font-semibold leading-none text-ink">{{ $stats['rec'] }}</p>
                             <p class="mt-1 text-[10px] text-info-700">Recommended</p>
                         </div>
-                        <div class="flex h-16 flex-col items-center justify-center rounded-lg bg-danger-50 text-center ring-1 ring-inset ring-danger-500/20">
-                            <p class="font-display text-lg font-semibold leading-none text-ink">{{ $stats['not_rec'] }}</p>
+                        <div
+                            class="flex h-16 flex-col items-center justify-center rounded-lg bg-danger-50 text-center ring-1 ring-inset ring-danger-500/20">
+                            <p class="font-display text-lg font-semibold leading-none text-ink">{{ $stats['not_rec'] }}
+                            </p>
                             <p class="mt-1 text-[10px] text-danger-700">Not Rec.</p>
                         </div>
                     </div>
 
                     <a href="{{ route('page.ranking-akhir', ['posisi' => $pos['key']]) }}"
-                       class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90">
+                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90">
                         Lihat Ranking Akhir <x-icon name="arrow-right" class="h-4 w-4" />
                     </a>
                 </div>
             @endforeach
         </div>
-
     @else
         {{-- Detail Mode --}}
         <div class="mb-6 flex items-center justify-between">
-            <a href="{{ route('page.ranking-akhir') }}" class="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
+            <a href="{{ route('page.ranking-akhir') }}"
+                class="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
                 <x-icon name="arrow-left" class="h-4 w-4" /> Kembali ke Daftar Posisi
             </a>
         </div>
@@ -103,14 +114,20 @@
             <div class="space-y-3">
                 @foreach ($candidates as $c)
                     @php
-                        $catV = match ($c['finalCategory']) { 'Highly Recommended' => 'success', 'Recommended' => 'info', default => 'danger' };
+                        $catV = match ($c['finalCategory']) {
+                            'Highly Recommended' => 'success',
+                            'Recommended' => 'info',
+                            default => 'danger',
+                        };
                     @endphp
                     <div class="card overflow-hidden">
                         <div class="flex items-center gap-4 border-b border-line px-5 py-4">
                             <span class="font-display text-2xl font-semibold text-ink-soft/30">
-                                {{ $c['finalRank'] !== null ? '#' . $c['finalRank'] : '—' }}
+                                {{ $c['finalRank'] !== null ? '#' . $c['finalRank'] : '-' }}
                             </span>
-                            <div class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 font-display text-base font-semibold text-brand-800">{{ $c['initials'] }}</div>
+                            <div
+                                class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 font-display text-base font-semibold text-brand-800">
+                                {{ $c['initials'] }}</div>
                             <div class="min-w-0 flex-1">
                                 <p class="font-display font-semibold text-ink">{{ $c['name'] }}</p>
                                 <p class="text-xs text-ink-soft">{{ $c['education'] }} · {{ $c['experience'] }}</p>
@@ -126,33 +143,40 @@
 
                         <div class="grid gap-5 p-5 lg:grid-cols-2">
                             <div>
-                                <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-soft">Komponen Skor</p>
+                                <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-soft">Komponen
+                                    Skor</p>
                                 <div class="space-y-2">
                                     @foreach (['CV / Screening' => $c['cvScore'], 'Psikotes' => $c['assessment']['psikotes'], 'Tes Teknis' => $c['assessment']['teknis'], 'Wawancara' => $c['assessment']['wawancara']] as $lbl => $val)
                                         <div class="flex items-center gap-3 text-sm">
                                             <span class="w-32 shrink-0 text-ink-soft">{{ $lbl }}</span>
-                                            <div class="h-2 flex-1 overflow-hidden rounded-full bg-canvas ring-1 ring-inset ring-line">
-                                                <div class="h-full rounded-full bg-brand-400" style="width: {{ $val ?? 0 }}%"></div>
+                                            <div
+                                                class="h-2 flex-1 overflow-hidden rounded-full bg-canvas ring-1 ring-inset ring-line">
+                                                <div class="h-full rounded-full bg-brand-400"
+                                                    style="width: {{ $val ?? 0 }}%"></div>
                                             </div>
-                                            <span class="w-8 shrink-0 text-right font-semibold tabular-nums text-ink">{{ $val ?? '—' }}</span>
+                                            <span
+                                                class="w-8 shrink-0 text-right font-semibold tabular-nums text-ink">{{ $val ?? '-' }}</span>
                                         </div>
                                     @endforeach
                                 </div>
                             </div>
 
                             <div>
-                                <p class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-700">
+                                <p
+                                    class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-700">
                                     <x-icon name="sparkles" class="h-3.5 w-3.5" /> Reasoning Final
                                 </p>
                                 <p class="text-sm leading-relaxed text-ink-soft">
                                     {{ $c['finalReasoning'] ?? 'Asesmen lanjutan belum selesai. Reasoning final akan tersedia setelah semua skor diinput dan AI Scoring dipicu.' }}
                                 </p>
                                 @if ($c['altPosition'])
-                                    <div class="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 px-3 py-2 text-xs">
+                                    <div
+                                        class="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 px-3 py-2 text-xs">
                                         <x-icon name="target" class="h-3.5 w-3.5 text-brand-600" />
                                         <span class="text-ink-soft">Alternatif:</span>
                                         <span class="font-semibold text-brand-900">{{ $c['altPosition'] }}</span>
-                                        <span class="ml-auto font-semibold text-brand-700">{{ $c['altScore'] }} match</span>
+                                        <span class="ml-auto font-semibold text-brand-700">{{ $c['altScore'] }}
+                                            match</span>
                                     </div>
                                 @endif
                             </div>

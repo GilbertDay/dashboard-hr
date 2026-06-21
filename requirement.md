@@ -1,4 +1,4 @@
-# PRD — HR Dashboard (Sistem Pendukung Keputusan Rekrutmen)
+# PRD - HR Dashboard (Sistem Pendukung Keputusan Rekrutmen)
 
 **Produk:** HR Dashboard untuk Sistem Otomasi Rekrutmen Berbasis LLM + RAG
 **Komponen:** Dashboard HR (Laravel)
@@ -44,9 +44,9 @@ Prinsip utama: sistem **membantu**, bukan menggantikan keputusan HR. Keputusan a
 ### 4.1. Termasuk dalam Lingkup (In Scope)
 - Manajemen knowledge base rekrutmen (CRUD konten yang kemudian diindeks ke Qdrant melalui Django API)
 - Manajemen posisi/lowongan dan konfigurasi bobot evaluasi per posisi
-- Dashboard Ranking Awal (Tahap 1) — read-only dari hasil sistem
+- Dashboard Ranking Awal (Tahap 1) - read-only dari hasil sistem
 - Input skor asesmen lanjutan (Tahap 2)
-- Dashboard Ranking Akhir + Rekomendasi (Tahap 3) — read-only dari hasil sistem
+- Dashboard Ranking Akhir + Rekomendasi (Tahap 3) - read-only dari hasil sistem
 - Penyajian AI reasoning dan rekomendasi posisi alternatif
 - Manajemen autentikasi dan peran pengguna HR
 
@@ -99,7 +99,7 @@ Prinsip utama: sistem **membantu**, bukan menggantikan keputusan HR. Keputusan a
 | POS-3 | Total bobot divalidasi harus berjumlah 100% sebelum disimpan | Must |
 | POS-4 | Perubahan bobot tersimpan ke knowledge base dan dipakai pada Tahap 3 | Must |
 
-### 6.3. Modul Dashboard Ranking Awal (Tahap 1 — Read Only)
+### 6.3. Modul Dashboard Ranking Awal (Tahap 1 - Read Only)
 **Tujuan:** Menampilkan hasil screening CV yang diproduksi sistem.
 
 | ID | User Story | Prioritas |
@@ -121,7 +121,7 @@ Prinsip utama: sistem **membantu**, bukan menggantikan keputusan HR. Keputusan a
 | AS-4 | Input skor divalidasi terhadap rentang nilai yang ditetapkan | Must |
 | AS-5 | Skor tersimpan ke PostgreSQL dan menjadi masukan Tahap 3 | Must |
 
-### 6.5. Modul Dashboard Ranking Akhir dan Rekomendasi (Tahap 3 — Read Only)
+### 6.5. Modul Dashboard Ranking Akhir dan Rekomendasi (Tahap 3 - Read Only)
 **Tujuan:** Menyajikan hasil re-ranking final sebagai bahan keputusan.
 
 | ID | User Story | Prioritas |
@@ -163,11 +163,11 @@ Prinsip utama: sistem **membantu**, bukan menggantikan keputusan HR. Keputusan a
 ## 8. Alur Pengguna Utama (HR)
 
 
-1. **Konfigurasi awal** — HR Admin mengisi knowledge base dan bobot evaluasi per posisi → sistem mengindeks ke Qdrant via Django API.
-2. **Screening (Tahap 1)** — HR membuka Dashboard Ranking Awal, meninjau skor + reasoning, melihat rekomendasi posisi alternatif, dan menandai kandidat yang lolos.
-3. **Asesmen (Tahap 2)** — Kandidat mengikuti psikotes & tes teknis. HR menginput skor melalui dashboard.
-4. **Re-ranking (Tahap 3)** — HR memicu AI scoring final, lalu meninjau ranking akhir, kategori rekomendasi, dan reasoning.
-5. **Keputusan** — HR menggunakan output sebagai bahan pertimbangan untuk keputusan akhir.
+1. **Konfigurasi awal** - HR Admin mengisi knowledge base dan bobot evaluasi per posisi → sistem mengindeks ke Qdrant via Django API.
+2. **Screening (Tahap 1)** - HR membuka Dashboard Ranking Awal, meninjau skor + reasoning, melihat rekomendasi posisi alternatif, dan menandai kandidat yang lolos.
+3. **Asesmen (Tahap 2)** - Kandidat mengikuti psikotes & tes teknis. HR menginput skor melalui dashboard.
+4. **Re-ranking (Tahap 3)** - HR memicu AI scoring final, lalu meninjau ranking akhir, kategori rekomendasi, dan reasoning.
+5. **Keputusan** - HR menggunakan output sebagai bahan pertimbangan untuk keputusan akhir.
 
 ---
 
@@ -188,7 +188,7 @@ Prinsip utama: sistem **membantu**, bukan menggantikan keputusan HR. Keputusan a
 
 
 
-# Desain Database PostgreSQL — Sistem Otomasi Rekrutmen Berbasis LLM & RAG
+# Desain Database PostgreSQL - Sistem Otomasi Rekrutmen Berbasis LLM & RAG
 
 > Database: PostgreSQL
 > Backend: Django
@@ -229,7 +229,7 @@ Tabel single-row (hanya 1 baris di seluruh sistem). Menyimpan nilai default bobo
 | `default_bobot_wawancara` | DECIMAL(5,2) | NOT NULL | |
 | `updated_at` | TIMESTAMP | NOT NULL | |
 
-**Catatan implementasi:** validasi di level aplikasi (Django) — pastikan `default_bobot_cv + default_bobot_psikotes + default_bobot_teknis + default_bobot_wawancara = 100`.
+**Catatan implementasi:** validasi di level aplikasi (Django) - pastikan `default_bobot_cv + default_bobot_psikotes + default_bobot_teknis + default_bobot_wawancara = 100`.
 
 ---
 
@@ -253,7 +253,7 @@ Master data posisi/jabatan yang dibuka. Sering berubah (banyak posisi, sering bu
 
 ## 3. `bobot_evaluasi`
 
-Konfigurasi bobot dan threshold per posisi. Relasi 1-to-1 (logis) dengan `posisi`. Semua kolom bobot/threshold **nullable** — kalau NULL, sistem fallback ke `system_settings`.
+Konfigurasi bobot dan threshold per posisi. Relasi 1-to-1 (logis) dengan `posisi`. Semua kolom bobot/threshold **nullable** - kalau NULL, sistem fallback ke `system_settings`.
 
 | Kolom | Tipe | Constraint | Keterangan |
 |---|---|---|---|
@@ -292,7 +292,7 @@ Data diri kandidat. Dipisah dari `kandidat_lamaran` karena satu kandidat bisa me
 | `link_sosial_media` | TEXT | NULLABLE | Bisa simpan JSON array kalau lebih dari satu link |
 | `created_at` | TIMESTAMP | NOT NULL | |
 
-**Catatan:** sesuai UU No. 27 Tahun 2022 (PDP) — pastikan ada mekanisme retensi/penghapusan data kandidat sesuai izin yang diberikan PT Cita Rasa Mendunia.
+**Catatan:** sesuai UU No. 27 Tahun 2022 (PDP) - pastikan ada mekanisme retensi/penghapusan data kandidat sesuai izin yang diberikan PT Cita Rasa Mendunia.
 
 ---
 
@@ -340,7 +340,7 @@ Output Tahap 1 (screening CV & ranking awal). Relasi 1-to-1 dengan `kandidat_lam
 | `cv_match_score` | DECIMAL(5,2) | NOT NULL | Skala 0–100 |
 | `ranking_awal` | INTEGER | NULLABLE | Diisi setelah seluruh kandidat di posisi tersebut dievaluasi |
 | `ai_reasoning` | TEXT | NOT NULL | Penjelasan LLM mengenai faktor penilaian |
-| `konteks_retrieval` | JSONB | NOT NULL | Dokumen apa saja yang diambil dari Qdrant saat evaluasi — penting untuk uji konsistensi RAG (faithfulness) |
+| `konteks_retrieval` | JSONB | NOT NULL | Dokumen apa saja yang diambil dari Qdrant saat evaluasi - penting untuk uji konsistensi RAG (faithfulness) |
 | `dievaluasi_at` | TIMESTAMP | NOT NULL | |
 
 **Index:** `lamaran_id`, `ranking_awal`
@@ -374,7 +374,7 @@ Output Tahap 3 (AI scoring & re-ranking final). Tabel paling kompleks karena har
 | `lamaran_id` | UUID | FK → `kandidat_lamaran.id`, UNIQUE, NOT NULL | |
 | `skor_akhir` | DECIMAL(5,2) | NOT NULL | Skala 0–100, hasil weighted scoring |
 | `ranking_akhir` | INTEGER | NULLABLE | |
-| `kategori_sistem` | VARCHAR(30) | NOT NULL | Hasil mentah AI: `highly_recommended`, `recommended`, `not_recommended`. **Tidak pernah diubah** setelah disimpan — untuk audit |
+| `kategori_sistem` | VARCHAR(30) | NOT NULL | Hasil mentah AI: `highly_recommended`, `recommended`, `not_recommended`. **Tidak pernah diubah** setelah disimpan - untuk audit |
 | `kategori_final` | VARCHAR(30) | NOT NULL | Nilai yang ditampilkan ke HR. Default = `kategori_sistem`, bisa berubah jika di-override |
 | `is_threshold_gagal` | BOOLEAN | NOT NULL, DEFAULT false | True jika minimal satu komponen di bawah threshold |
 | `detail_komponen_gagal` | JSONB | NULLABLE | Contoh: `{"psikotes": {"skor": 30, "threshold": 50}}` |
@@ -407,7 +407,7 @@ def tentukan_kategori_sistem(skor_komponen: dict, threshold: dict, skor_akhir: f
 
     return kategori, False, {}
 ```
-> Catatan: nilai ambang skor_akhir (80/60) di atas hanya contoh — sesuaikan dengan hasil diskusi/expert validation, dan idealnya juga dikonfigurasi di `system_settings` atau `bobot_evaluasi`, bukan hardcoded.
+> Catatan: nilai ambang skor_akhir (80/60) di atas hanya contoh - sesuaikan dengan hasil diskusi/expert validation, dan idealnya juga dikonfigurasi di `system_settings` atau `bobot_evaluasi`, bukan hardcoded.
 
 **Index:** `lamaran_id`, `kategori_final`, `ranking_akhir`
 
@@ -427,7 +427,7 @@ Rekomendasi posisi alternatif untuk kandidat yang tidak sesuai dengan posisi yan
 
 **Index:** `lamaran_id`
 
-> Catatan revisi pasca-sidang: secara konseptual proposal menempatkan fitur ini di Tahap 3, tapi seharusnya logikanya dieksekusi di Tahap 1 (saat profil kandidat baru pertama kali dievaluasi terhadap seluruh posisi yang tersedia). Struktur tabel ini sudah independen dari `hasil_akhir` sehingga tidak perlu diubah saat logika dipindah ke Tahap 1 — cukup ubah titik pemanggilannya di kode aplikasi.
+> Catatan revisi pasca-sidang: secara konseptual proposal menempatkan fitur ini di Tahap 3, tapi seharusnya logikanya dieksekusi di Tahap 1 (saat profil kandidat baru pertama kali dievaluasi terhadap seluruh posisi yang tersedia). Struktur tabel ini sudah independen dari `hasil_akhir` sehingga tidak perlu diubah saat logika dipindah ke Tahap 1 - cukup ubah titik pemanggilannya di kode aplikasi.
 
 ---
 
@@ -472,6 +472,6 @@ user_hr ──< hasil_akhir (overridden_by_hr_id)
    - Jika **wajib**: butuh state tambahan di `status_tahap` (misal `menunggu_review_hr`) sebelum `kategori_final` dianggap final.
    - Jika **opsional**: `kategori_final` langsung sama dengan `kategori_sistem` secara default, HR override kapan saja sebelum proses rekrutmen ditutup.
 
-2. **Audit trail status_tahap** — apakah perlu tabel `status_log` terpisah untuk mencatat histori perubahan status kandidat (siapa, kapan, dari status apa ke apa)? Relevan untuk kebutuhan compliance UU PDP.
+2. **Audit trail status_tahap** - apakah perlu tabel `status_log` terpisah untuk mencatat histori perubahan status kandidat (siapa, kapan, dari status apa ke apa)? Relevan untuk kebutuhan compliance UU PDP.
 
-3. **Validasi total bobot = 100%** — perlu diterapkan di level aplikasi (Django model `clean()` / serializer validation), bukan di level database, karena melibatkan kombinasi 4 kolom yang bisa nullable.
+3. **Validasi total bobot = 100%** - perlu diterapkan di level aplikasi (Django model `clean()` / serializer validation), bukan di level database, karena melibatkan kombinasi 4 kolom yang bisa nullable.
