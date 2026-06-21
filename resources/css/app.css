@@ -1,11 +1,70 @@
 @import 'tailwindcss';
 
+[x-cloak] { display: none !important; }
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+
+    /* Brand — gold #ddb449 */
+    --color-brand-50: #fdf9ec;
+    --color-brand-100: #f8efc9;
+    --color-brand-200: #f2e09b;
+    --color-brand-300: #e9cb66;
+    --color-brand-400: #ddb449;
+    --color-brand-500: #d2a233;
+    --color-brand-600: #b9852a;
+    --color-brand-700: #966426;
+    --color-brand-800: #7c5025;
+    --color-brand-900: #6a4322;
+    --color-brand-950: #3d2410;
+
+    /* Warm neutrals */
+    --color-canvas: #fbfaf7;
+    --color-surface: #ffffff;
+    --color-line: #ece9e1;
+    --color-line-strong: #ddd8cb;
+    --color-ink: #1c1a15;
+    --color-ink-soft: #6b6657;
+    --color-ink-faint: #9b958466;
+
+    /* Status */
+    --color-success-50: #f1f5ea;
+    --color-success-500: #6f8a3f;
+    --color-success-700: #4f6529;
+    --color-info-50: #fdf9ec;
+    --color-info-500: #c79330;
+    --color-info-700: #8a6420;
+    --color-danger-50: #fbf0ec;
+    --color-danger-500: #b4543a;
+    --color-danger-700: #8a3d29;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-canvas);
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+    }
+}
+
+@layer components {
+    .card {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-2xl);
+        box-shadow:
+            0 1px 2px 0 #1c1a1508,
+            0 1px 3px 0 #1c1a150a;
+    }
+}
+
+@utility font-display {
+    font-family: var(--font-display);
 }
