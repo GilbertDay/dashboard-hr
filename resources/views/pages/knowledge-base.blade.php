@@ -10,9 +10,15 @@
 
     <div x-data="{
         open: false,
+        editMode: false,
+        checkingDuplicate: false,
+        duplicateInfo: null,
+        selectedPositionId: '',
         selectedPositionName: '',
         category: '',
         title: '',
+        content: '',
+
         get categoryLabel() {
             const labels = {
                 job_description: 'Job Description',
@@ -22,15 +28,97 @@
             };
             return labels[this.category] || '';
         },
-        updateTitle() {
-            if (this.category && this.selectedPositionName) {
-                this.title = this.categoryLabel + ' - ' + this.selectedPositionName;
+
+        get isDuplicate() { return !this.editMode && this.duplicateInfo !== null; },
+
+        get submitLabel() {
+            return (this.editMode || this.isDuplicate) ? 'Perbarui Konten' : 'Simpan Konten';
+        },
+
+        get modalTitle() {
+            return this.editMode ? 'Edit Konten Knowledge Base' : 'Tambah Konten Knowledge Base';
+        },
+
+        get modalSubtitle() {
+            return this.editMode
+                ? 'Perubahan akan mereset status sinkronisasi ke Menunggu'
+                : 'Konten akan disimpan dengan status Menunggu Sinkronisasi';
+        },
+
+        onPositionChange(e) {
+            this.selectedPositionId = e.target.value;
+            this.selectedPositionName = e.target.selectedIndex > 0
+                ? e.target.options[e.target.selectedIndex].text
+                : '';
+            this.checkDuplicate();
+        },
+
+        onCategoryChange() {
+            this.checkDuplicate();
+        },
+
+        async checkDuplicate() {
+            if (!this.selectedPositionId || !this.category || this.editMode) {
+                this.duplicateInfo = null;
+                if (!this.editMode && this.category && this.selectedPositionName) {
+                    this.title = this.categoryLabel + ' - ' + this.selectedPositionName;
+                }
+                return;
+            }
+            this.checkingDuplicate = true;
+            try {
+                const url = '{{ route('page.knowledge-base.check') }}?position_id=' +
+                    encodeURIComponent(this.selectedPositionId) +
+                    '&category=' + encodeURIComponent(this.category);
+                const res = await fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await res.json();
+                if (data.exists) {
+                    this.duplicateInfo = data;
+                    this.title   = data.title;
+                    this.content = data.content;
+                } else {
+                    this.duplicateInfo = null;
+                    this.title = this.categoryLabel + ' - ' + this.selectedPositionName;
+                }
+            } catch (e) {
+                this.duplicateInfo = null;
+            } finally {
+                this.checkingDuplicate = false;
             }
         },
-        openModal() { this.open = true;
-            document.body.style.overflow = 'hidden'; },
-        closeModal() { this.open = false;
-            document.body.style.overflow = ''; },
+
+        openModal() {
+            this.editMode         = false;
+            this.duplicateInfo    = null;
+            this.checkingDuplicate = false;
+            this.selectedPositionId   = '';
+            this.selectedPositionName = '';
+            this.category = '';
+            this.title    = '';
+            this.content  = '';
+            this.open = true;
+            document.body.style.overflow = 'hidden';
+        },
+
+        openEdit(data) {
+            this.editMode         = true;
+            this.duplicateInfo    = null;
+            this.checkingDuplicate = false;
+            this.selectedPositionId   = data.position_id;
+            this.selectedPositionName = data.position_name;
+            this.category = data.category;
+            this.title    = data.title;
+            this.content  = data.content;
+            this.open = true;
+            document.body.style.overflow = 'hidden';
+        },
+
+        closeModal() {
+            this.open = false;
+            document.body.style.overflow = '';
+        },
     }">
 
         <div class="mb-5 flex items-center justify-between">
@@ -45,14 +133,13 @@
         {{-- Tab filter --}}
         @php
             $tabs = [
-                'all' => 'Semua',
-                'job_description' => 'Job Description',
-                'competency' => 'Kompetensi',
-                'requirement' => 'Persyaratan',
+                'all'                => 'Semua',
+                'job_description'    => 'Job Description',
+                'competency'         => 'Kompetensi',
+                'requirement'        => 'Persyaratan',
                 'evaluation_criteria' => 'Kriteria',
             ];
         @endphp
-        {{-- Filter baris 1: kategori --}}
         <div class="mb-3 flex items-center gap-1 overflow-x-auto rounded-xl border border-line bg-canvas p-1">
             @foreach ($tabs as $key => $label)
                 @php
@@ -70,19 +157,17 @@
             @endforeach
         </div>
 
-        {{-- Filter baris 2: posisi --}}
+        {{-- Filter posisi --}}
         <div class="mb-5 flex items-center gap-3">
             <label class="text-xs font-medium text-ink-soft">Filter posisi:</label>
             <select onchange="window.location.href=this.value"
-                    class="rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100">
-                @php
-                    $baseParams = $activeCategory !== 'all' ? ['category' => $activeCategory] : [];
-                @endphp
+                class="rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                @php $baseParams = $activeCategory !== 'all' ? ['category' => $activeCategory] : []; @endphp
                 <option value="{{ route('page.knowledge-base', $baseParams) }}"
-                        @selected($activePosition === 'all')>Semua Posisi</option>
+                    @selected($activePosition === 'all')>Semua Posisi</option>
                 @foreach ($positions as $pos)
                     <option value="{{ route('page.knowledge-base', array_merge($baseParams, ['position' => $pos->id])) }}"
-                            @selected($activePosition === $pos->id)>{{ $pos->name }}</option>
+                        @selected($activePosition === $pos->id)>{{ $pos->name }}</option>
                 @endforeach
             </select>
             @if ($activePosition !== 'all' || $activeCategory !== 'all')
@@ -98,9 +183,9 @@
                         $sv = $kb['variant'] ?? 'neutral';
                         $typeColors = [
                             'Job Description' => 'bg-brand-50 text-brand-800 ring-brand-200',
-                            'Kompetensi' => 'bg-success-50 text-success-700 ring-success-500/20',
-                            'Persyaratan' => 'bg-info-50 text-info-700 ring-info-500/25',
-                            'Kriteria' => 'bg-canvas text-ink-soft ring-line',
+                            'Kompetensi'      => 'bg-success-50 text-success-700 ring-success-500/20',
+                            'Persyaratan'     => 'bg-info-50 text-info-700 ring-info-500/25',
+                            'Kriteria'        => 'bg-canvas text-ink-soft ring-line',
                         ];
                         $typeColor = $typeColors[$kb['type']] ?? $typeColors['Kriteria'];
                     @endphp
@@ -142,12 +227,9 @@
                                     </span>
                                 @endif
                                 <button
+                                    @click="openEdit(@js(['position_id' => $kb['position_id'], 'position_name' => $kb['position'], 'category' => $kb['category'], 'title' => $kb['title'], 'content' => $kb['content']]))"
                                     class="grid h-8 w-8 place-items-center rounded-lg border border-line text-ink-soft hover:text-ink">
                                     <x-icon name="edit" class="h-4 w-4" />
-                                </button>
-                                <button
-                                    class="grid h-8 w-8 place-items-center rounded-lg border border-line text-ink-soft hover:text-danger-600">
-                                    <x-icon name="dots" class="h-4 w-4" />
                                 </button>
                             </div>
                         </div>
@@ -167,7 +249,7 @@
             </div>
         @endif
 
-        {{-- Modal Tambah Konten --}}
+        {{-- Modal Tambah / Edit Konten --}}
         <div x-show="open" x-cloak x-transition:enter="transition duration-200 ease-out"
             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
             x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100"
@@ -183,8 +265,8 @@
 
                 <div class="flex items-center justify-between border-b border-line px-6 py-4">
                     <div>
-                        <h2 class="font-display text-lg font-semibold text-ink">Tambah Konten Knowledge Base</h2>
-                        <p class="text-xs text-ink-soft">Konten akan disimpan dengan status Menunggu Sinkronisasi</p>
+                        <h2 class="font-display text-lg font-semibold text-ink" x-text="modalTitle"></h2>
+                        <p class="text-xs text-ink-soft" x-text="modalSubtitle"></p>
                     </div>
                     <button @click="closeModal()"
                         class="grid h-8 w-8 place-items-center rounded-lg border border-line text-ink-soft hover:text-ink">
@@ -195,14 +277,35 @@
                 <form method="POST" action="{{ route('page.knowledge-base.store') }}">
                     @csrf
 
+                    {{-- Always-present hidden inputs that carry position_id and category --}}
+                    <input type="hidden" name="position_id" :value="selectedPositionId">
+                    <input type="hidden" name="category" :value="category">
+
                     <div class="space-y-4 px-6 py-5">
 
+                        {{-- Duplicate notice banner --}}
+                        <div x-show="isDuplicate"
+                            class="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50/80 px-4 py-3">
+                            <x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
+                            <div class="text-xs text-brand-800">
+                                <strong>Konten sudah ada untuk kombinasi ini.</strong>
+                                Form beralih ke mode Edit — field Judul dan Konten telah diisi dengan data yang ada.
+                            </div>
+                        </div>
+
+                        {{-- Checking spinner --}}
+                        <div x-show="checkingDuplicate"
+                            class="flex items-center gap-2 text-xs text-ink-soft">
+                            <span class="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink-soft"></span>
+                            Memeriksa duplikat…
+                        </div>
+
                         <div class="grid gap-4 sm:grid-cols-2">
-                            <div>
+                            {{-- Add mode: actual selects (no name — hidden inputs carry the values) --}}
+                            <div x-show="!editMode">
                                 <label class="mb-1 block text-xs font-semibold text-ink">Posisi <span
                                         class="text-danger-600">*</span></label>
-                                <select name="position_id" required
-                                    @change="selectedPositionName = $event.target.options[$event.target.selectedIndex].text; updateTitle()"
+                                <select @change="onPositionChange($event)"
                                     class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100">
                                     <option value="">Pilih posisi…</option>
                                     @foreach ($positions as $pos)
@@ -210,10 +313,21 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div>
+
+                            {{-- Edit mode: readonly position display --}}
+                            <div x-show="editMode">
+                                <label class="mb-1 block text-xs font-semibold text-ink">Posisi</label>
+                                <div
+                                    class="w-full rounded-xl border border-line bg-canvas/50 px-3.5 py-2.5 text-sm text-ink">
+                                    <span x-text="selectedPositionName"></span>
+                                </div>
+                            </div>
+
+                            {{-- Add mode: category select (no name) --}}
+                            <div x-show="!editMode">
                                 <label class="mb-1 block text-xs font-semibold text-ink">Kategori <span
                                         class="text-danger-600">*</span></label>
-                                <select name="category" required x-model="category" @change="updateTitle()"
+                                <select x-model="category" @change="onCategoryChange()"
                                     class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100">
                                     <option value="">Pilih kategori…</option>
                                     <option value="job_description">Job Description</option>
@@ -222,13 +336,23 @@
                                     <option value="evaluation_criteria">Kriteria</option>
                                 </select>
                             </div>
+
+                            {{-- Edit mode: readonly category display --}}
+                            <div x-show="editMode">
+                                <label class="mb-1 block text-xs font-semibold text-ink">Kategori</label>
+                                <div
+                                    class="w-full rounded-xl border border-line bg-canvas/50 px-3.5 py-2.5 text-sm text-ink">
+                                    <span x-text="categoryLabel"></span>
+                                </div>
+                            </div>
                         </div>
 
                         <div>
                             <div class="mb-1 flex items-center justify-between">
                                 <label class="text-xs font-semibold text-ink">Judul <span
                                         class="text-danger-600">*</span></label>
-                                <span class="text-[11px] text-ink-soft">Auto-generate dari kategori + posisi</span>
+                                <span x-show="!editMode && !isDuplicate"
+                                    class="text-[11px] text-ink-soft">Auto-generate dari kategori + posisi</span>
                             </div>
                             <input type="text" name="title" x-model="title" required
                                 class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
@@ -238,7 +362,7 @@
                         <div>
                             <label class="mb-1 block text-xs font-semibold text-ink">Konten <span
                                     class="text-danger-600">*</span></label>
-                            <textarea name="content" rows="8" required
+                            <textarea name="content" rows="8" required x-model="content"
                                 class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
                                 placeholder="Tulis konten knowledge base di sini. Konten ini akan digunakan sebagai dasar evaluasi AI untuk kandidat pada posisi yang dipilih."></textarea>
                         </div>
@@ -260,8 +384,9 @@
                         </button>
                         <button type="submit"
                             class="inline-flex h-10 items-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-canvas hover:bg-ink/90">
-                            <x-icon name="plus" class="h-4 w-4" />
-                            Simpan Konten
+                            <x-icon name="plus" class="h-4 w-4" x-show="!editMode && !isDuplicate" />
+                            <x-icon name="edit" class="h-4 w-4" x-show="editMode || isDuplicate" />
+                            <span x-text="submitLabel"></span>
                         </button>
                     </div>
                 </form>

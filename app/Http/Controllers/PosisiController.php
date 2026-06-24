@@ -34,7 +34,6 @@ class PosisiController extends Controller
             'cv_weight'          => ['nullable', 'numeric', 'min:0', 'max:100'],
             'psychotest_weight'  => ['nullable', 'numeric', 'min:0', 'max:100'],
             'technical_weight'   => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'interview_weight'   => ['nullable', 'numeric', 'min:0', 'max:100'],
             'skills'             => ['nullable', 'array'],
             'skills.*'           => ['string', 'max:100'],
             'requirements'       => ['nullable', 'array'],
@@ -45,11 +44,10 @@ class PosisiController extends Controller
             $validated['cv_weight'] ?? null,
             $validated['psychotest_weight'] ?? null,
             $validated['technical_weight'] ?? null,
-            $validated['interview_weight'] ?? null,
         ];
         $filledWeights = array_filter($weights, fn ($w) => $w !== null && $w !== '');
 
-        if (count($filledWeights) === 4) {
+        if (count($filledWeights) === 3) {
             $total = array_sum($filledWeights);
             if (abs($total - 100) > 0.01) {
                 return back()
@@ -83,7 +81,6 @@ class PosisiController extends Controller
                 'cv_weight'                => $validated['cv_weight'] ?: null,
                 'psychotest_weight'        => $validated['psychotest_weight'] ?: null,
                 'technical_weight'         => $validated['technical_weight'] ?: null,
-                'interview_weight'         => $validated['interview_weight'] ?: null,
                 'cv_min_threshold'         => null,
                 'psychotest_min_threshold' => null,
                 'technical_min_threshold'  => null,
@@ -123,7 +120,6 @@ class PosisiController extends Controller
                 'CV / Screening' => (float) ($ew?->cv_weight ?? 0),
                 'Psikotes'       => (float) ($ew?->psychotest_weight ?? 0),
                 'Tes Teknis'     => (float) ($ew?->technical_weight ?? 0),
-                'Wawancara'      => (float) ($ew?->interview_weight ?? 0),
             ],
             'skills'       => $pos->skills ?? [],
             'requirements' => $requirements,

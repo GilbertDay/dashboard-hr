@@ -146,7 +146,7 @@
                                 <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-soft">Komponen
                                     Skor</p>
                                 <div class="space-y-2">
-                                    @foreach (['CV / Screening' => $c['cvScore'], 'Psikotes' => $c['assessment']['psikotes'], 'Tes Teknis' => $c['assessment']['teknis'], 'Wawancara' => $c['assessment']['wawancara']] as $lbl => $val)
+                                    @foreach (['CV / Screening' => $c['cvScore'], 'Psikotes' => $c['assessment']['psikotes'], 'Tes Teknis' => $c['assessment']['teknis']] as $lbl => $val)
                                         <div class="flex items-center gap-3 text-sm">
                                             <span class="w-32 shrink-0 text-ink-soft">{{ $lbl }}</span>
                                             <div

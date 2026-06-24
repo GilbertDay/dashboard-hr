@@ -13,14 +13,13 @@ class AssessmentResult extends Model
 
     protected $fillable = [
         'id', 'application_id', 'input_by_hr_id',
-        'psychotest_score', 'technical_score', 'interview_score',
+        'psychotest_score', 'technical_score',
         'hr_notes', 'test_date',
     ];
 
     protected $casts = [
         'psychotest_score' => 'decimal:2',
         'technical_score' => 'decimal:2',
-        'interview_score' => 'decimal:2',
         'test_date' => 'datetime',
     ];
 

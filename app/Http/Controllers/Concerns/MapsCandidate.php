@@ -61,7 +61,6 @@ trait MapsCandidate
             'assessment'     => [
                 'psikotes'   => $assessment ? (int) $assessment->psychotest_score : null,
                 'teknis'     => $assessment ? (int) $assessment->technical_score : null,
-                'wawancara'  => $assessment ? (int) $assessment->interview_score : null,
             ],
             'finalScore'     => $final ? (int) $final->final_score : null,
             'finalRank'      => $final?->final_rank,
@@ -86,7 +85,6 @@ trait MapsCandidate
                 'CV / Screening' => (int) ($weight?->cv_weight ?? 0),
                 'Psikotes'       => (int) ($weight?->psychotest_weight ?? 0),
                 'Tes Teknis'     => (int) ($weight?->technical_weight ?? 0),
-                'Wawancara'      => (int) ($weight?->interview_weight ?? 0),
             ],
             'skills'         => $pos->skills ?? [],
             'requirements'   => $pos->minimum_requirements

@@ -2,7 +2,7 @@
 
     @if ($viewMode === 'index')
         <div class="mb-6">
-            <p class="text-sm text-ink-soft">Pilih posisi untuk menginput skor asesmen (Psikotes, Teknis, Wawancara) bagi
+            <p class="text-sm text-ink-soft">Pilih posisi untuk menginput skor asesmen (Psikotes, Tes Teknis) bagi
                 kandidat yang telah lolos tahap screening CV.</p>
         </div>
 
@@ -87,7 +87,7 @@
                             valid)</span>
                     @endif
                 </p>
-                <div class="grid gap-2 sm:grid-cols-4">
+                <div class="grid gap-2 sm:grid-cols-3">
                     @foreach ($position['weights'] as $label => $w)
                         <div class="text-center">
                             <p
@@ -135,7 +135,7 @@
                             <form method="POST" action="{{ route('page.asesmen.store', $c['id']) }}"
                                 x-data="{ loading: false }" @submit="loading = true">
                                 @csrf
-                                <div class="mb-4 grid gap-5 md:grid-cols-3">
+                                <div class="mb-4 grid gap-5 md:grid-cols-2">
                                     <div>
                                         <label class="mb-1.5 block text-sm font-medium text-ink">Skor Psikotes <span
                                                 class="text-ink-soft/60">(0–100)</span></label>
@@ -149,14 +149,6 @@
                                                 class="text-ink-soft/60">(0–100)</span></label>
                                         <input type="number" step="0.01" min="0" max="100"
                                             name="technical_score" value="{{ $c['assessment']['teknis'] ?? '' }}"
-                                            class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
-                                            placeholder="Belum diisi">
-                                    </div>
-                                    <div>
-                                        <label class="mb-1.5 block text-sm font-medium text-ink">Skor Wawancara <span
-                                                class="text-ink-soft/60">(0–100)</span></label>
-                                        <input type="number" step="0.01" min="0" max="100"
-                                            name="interview_score" value="{{ $c['assessment']['wawancara'] ?? '' }}"
                                             class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
                                             placeholder="Belum diisi">
                                     </div>

@@ -66,7 +66,6 @@ class AsesmenController extends Controller
         $validated = $request->validate([
             'psychotest_score' => 'nullable|numeric|min:0|max:100',
             'technical_score'  => 'nullable|numeric|min:0|max:100',
-            'interview_score'  => 'nullable|numeric|min:0|max:100',
         ]);
 
         $result = \App\Models\AssessmentResult::where('application_id', $applicationId)->first();
@@ -76,7 +75,6 @@ class AsesmenController extends Controller
                 'input_by_hr_id'   => auth()->id(),
                 'psychotest_score' => $validated['psychotest_score'],
                 'technical_score'  => $validated['technical_score'],
-                'interview_score'  => $validated['interview_score'],
                 'test_date'        => now(),
             ]);
         } else {
@@ -86,7 +84,6 @@ class AsesmenController extends Controller
                 'input_by_hr_id'   => auth()->id(),
                 'psychotest_score' => $validated['psychotest_score'],
                 'technical_score'  => $validated['technical_score'],
-                'interview_score'  => $validated['interview_score'],
                 'test_date'        => now(),
             ]);
         }

@@ -8,7 +8,7 @@ use App\Http\Controllers\PosisiController;
 use App\Http\Controllers\RankingAkhirController;
 use App\Http\Controllers\RankingAwalController;
 use App\Http\Controllers\RekapController;
-use App\Support\SampleData;
+use App\Http\Controllers\PenggunaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('page.dashboard'));
@@ -33,13 +33,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/rekap', RekapController::class)->name('page.rekap');
 
     Route::get('/knowledge-base', [KnowledgeBaseController::class, 'index'])->name('page.knowledge-base')->middleware('privilege:knowledge-base');
+    Route::get('/knowledge-base/check', [KnowledgeBaseController::class, 'check'])->name('page.knowledge-base.check')->middleware('privilege:knowledge-base');
     Route::post('/knowledge-base', [KnowledgeBaseController::class, 'store'])->name('page.knowledge-base.store')->middleware('privilege:knowledge-base');
 
     Route::get('/posisi', [PosisiController::class, 'index'])->name('page.posisi')->middleware('privilege:posisi');
     Route::post('/posisi', [PosisiController::class, 'store'])->name('page.posisi.store')->middleware('privilege:posisi');
     Route::get('/posisi/{slug}', [PosisiController::class, 'show'])->name('page.posisi.show')->middleware('privilege:posisi');
 
-    Route::get('/pengguna', fn () => view('pages.pengguna', [
-        'users' => SampleData::users(),
-    ]))->name('page.pengguna')->middleware('privilege:pengguna');
+    Route::get('/pengguna', PenggunaController::class)->name('page.pengguna')->middleware('privilege:pengguna');
 });

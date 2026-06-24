@@ -10,9 +10,9 @@ use Illuminate\Support\Str;
 class KnowledgeBaseController extends Controller
 {
     private const CATEGORY_LABELS = [
-        'job_description'    => 'Job Description',
-        'competency'         => 'Kompetensi',
-        'requirement'        => 'Persyaratan',
+        'job_description'     => 'Job Description',
+        'competency'          => 'Kompetensi',
+        'requirement'         => 'Persyaratan',
         'evaluation_criteria' => 'Kriteria',
     ];
 
@@ -49,6 +49,31 @@ class KnowledgeBaseController extends Controller
         return view('pages.knowledge-base', compact('knowledgeBase', 'positions', 'activeCategory', 'activePosition'));
     }
 
+    public function check(Request $request)
+    {
+        $positionId = $request->get('position_id');
+        $category   = $request->get('category');
+
+        if (! $positionId || ! $category) {
+            return response()->json(['exists' => false]);
+        }
+
+        $kb = KnowledgeBaseContent::where('position_id', $positionId)
+            ->where('category', $category)
+            ->first();
+
+        if (! $kb) {
+            return response()->json(['exists' => false]);
+        }
+
+        return response()->json([
+            'exists'  => true,
+            'id'      => $kb->id,
+            'title'   => $kb->title,
+            'content' => $kb->content,
+        ]);
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -58,34 +83,45 @@ class KnowledgeBaseController extends Controller
             'content'     => ['required', 'string'],
         ]);
 
-        KnowledgeBaseContent::create([
-            'id'          => Str::uuid()->toString(),
+        $kb    = KnowledgeBaseContent::firstOrNew([
             'position_id' => $validated['position_id'],
             'category'    => $validated['category'],
-            'title'       => $validated['title'],
-            'content'     => $validated['content'],
-            'sync_status' => 'pending',
-            // TODO: Trigger Django API to sync this content to Qdrant.
-            // After save, POST to /api/kb/sync/{id} → Django embeds → Qdrant upsert,
-            // then update sync_status to 'processing' and later 'indexed' or 'failed'.
         ]);
+        $isNew = ! $kb->exists;
+
+        if ($isNew) {
+            $kb->id = Str::uuid()->toString();
+        }
+
+        $kb->title       = $validated['title'];
+        $kb->content     = $validated['content'];
+        $kb->sync_status = 'pending';
+        $kb->save();
+
+        // TODO: Trigger Django API to sync this content to Qdrant.
+        // After save, POST to /api/kb/sync/{id} → Django embeds → Qdrant upsert,
+        // then update sync_status to 'processing' and later 'indexed' or 'failed'.
+
+        $action = $isNew ? 'ditambahkan' : 'diperbarui';
 
         return redirect()->route('page.knowledge-base')
-            ->with('success', 'Konten berhasil ditambahkan. Menunggu sinkronisasi ke Qdrant.');
+            ->with('success', "Konten berhasil {$action}. Menunggu sinkronisasi ke Qdrant.");
     }
 
     private function mapKb(KnowledgeBaseContent $kb): array
     {
         return [
-            'id'       => $kb->id,
-            'type'     => self::CATEGORY_LABELS[$kb->category] ?? $kb->category,
-            'category' => $kb->category,
-            'title'    => $kb->title,
-            'position' => $kb->position?->name ?? '-',
-            'updated'  => $kb->updated_at?->diffForHumans() ?? '-',
-            'status'   => self::STATUS_LABELS[$kb->sync_status] ?? $kb->sync_status,
-            'variant'  => self::STATUS_VARIANTS[$kb->sync_status] ?? 'neutral',
-            'chunks'   => $kb->chunk_count ?? 0,
+            'id'          => $kb->id,
+            'position_id' => $kb->position_id,
+            'type'        => self::CATEGORY_LABELS[$kb->category] ?? $kb->category,
+            'category'    => $kb->category,
+            'title'       => $kb->title,
+            'content'     => $kb->content,
+            'position'    => $kb->position?->name ?? '-',
+            'updated'     => $kb->updated_at?->diffForHumans() ?? '-',
+            'status'      => self::STATUS_LABELS[$kb->sync_status] ?? $kb->sync_status,
+            'variant'     => self::STATUS_VARIANTS[$kb->sync_status] ?? 'neutral',
+            'chunks'      => $kb->chunk_count ?? 0,
         ];
     }
 }

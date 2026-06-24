@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\MapsCandidate;
 use App\Models\Application;
-use App\Support\SampleData;
+use App\Models\KnowledgeBaseContent;
 
 class DashboardController extends Controller
 {
@@ -35,7 +35,17 @@ class DashboardController extends Controller
         return view('pages.dashboard', [
             'candidates'    => $candidates,
             'positions'     => $positions,
-            'knowledgeBase' => SampleData::knowledgeBase(),
+            'knowledgeBase' => KnowledgeBaseContent::with('position')->latest()->limit(5)->get()->map(fn ($kb) => [
+                'title'    => $kb->title,
+                'position' => $kb->position?->name ?? '-',
+                'status'   => match ($kb->sync_status) {
+                    'indexed'    => 'Terindeks',
+                    'processing' => 'Proses',
+                    'failed'     => 'Gagal',
+                    default      => 'Menunggu',
+                },
+                'updated'  => $kb->updated_at?->diffForHumans() ?? '-',
+            ])->all(),
         ]);
     }
 }

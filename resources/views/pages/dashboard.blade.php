@@ -47,7 +47,7 @@
                     [
                         'num' => '2',
                         'title' => 'Asesmen',
-                        'sub' => 'Psikotes · Teknis · Wawancara',
+                        'sub' => 'Psikotes · Tes Teknis',
                         'total' => $lolosScreening,
                         'done' => $hasAssessment,
                         'color' => 'bg-ink',

@@ -59,7 +59,6 @@
                         <th class="px-4 py-3 text-center">CV Match</th>
                         <th class="px-4 py-3 text-center">Psikotes</th>
                         <th class="px-4 py-3 text-center">Tes Teknis</th>
-                        <th class="px-4 py-3 text-center">Wawancara</th>
                         <th class="px-4 py-3 text-center">Skor Akhir</th>
                         <th class="px-4 py-3">Kategori</th>
                     </tr>
@@ -104,9 +103,6 @@
                             </td>
                             <td class="px-4 py-3.5 text-center font-semibold tabular-nums text-ink">
                                 {!! $c['assessment']['teknis'] ?? '<span class="text-ink-soft/40">-</span>' !!}
-                            </td>
-                            <td class="px-4 py-3.5 text-center font-semibold tabular-nums text-ink">
-                                {!! $c['assessment']['wawancara'] ?? '<span class="text-ink-soft/40">-</span>' !!}
                             </td>
                             <td class="px-4 py-3.5 text-center">
                                 <span

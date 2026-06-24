@@ -34,7 +34,6 @@ class PositionSeeder extends Seeder
                 'cv_weight'                => $weights['CV / Screening'] ?? null,
                 'psychotest_weight'        => $weights['Psikotes'] ?? null,
                 'technical_weight'         => $weights['Tes Teknis'] ?? null,
-                'interview_weight'         => $weights['Wawancara'] ?? null,
                 'cv_min_threshold'         => null,
                 'psychotest_min_threshold' => null,
                 'technical_min_threshold'  => null,

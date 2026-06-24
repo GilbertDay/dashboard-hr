@@ -13,7 +13,7 @@ class EvaluationWeight extends Model
 
     protected $fillable = [
         'id', 'position_id',
-        'cv_weight', 'psychotest_weight', 'technical_weight', 'interview_weight',
+        'cv_weight', 'psychotest_weight', 'technical_weight',
         'cv_min_threshold', 'psychotest_min_threshold', 'technical_min_threshold',
         'qdrant_point_id', 'updated_at',
     ];

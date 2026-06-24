@@ -25,10 +25,9 @@
         cvW: '',
         psychoW: '',
         techW: '',
-        interviewW: '',
         isActive: true,
         get total() {
-            return (parseFloat(this.cvW) || 0) + (parseFloat(this.psychoW) || 0) + (parseFloat(this.techW) || 0) + (parseFloat(this.interviewW) || 0);
+            return (parseFloat(this.cvW) || 0) + (parseFloat(this.psychoW) || 0) + (parseFloat(this.techW) || 0);
         },
         get totalColor() {
             const t = this.total;
@@ -275,7 +274,7 @@
                                     Total: <span x-text="total.toFixed(total % 1 === 0 ? 0 : 1)"></span>%
                                 </span>
                             </div>
-                            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                                 <div>
                                     <label class="mb-1 block text-xs text-ink-soft">CV / Screening</label>
                                     <div class="relative">
@@ -303,17 +302,6 @@
                                     <div class="relative">
                                         <input type="number" name="technical_weight" x-model="techW" min="0"
                                             max="100" step="0.01"
-                                            class="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 pr-7 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
-                                            placeholder="0">
-                                        <span
-                                            class="pointer-events-none absolute right-3 top-2.5 text-xs text-ink-soft">%</span>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="mb-1 block text-xs text-ink-soft">Wawancara</label>
-                                    <div class="relative">
-                                        <input type="number" name="interview_weight" x-model="interviewW"
-                                            min="0" max="100" step="0.01"
                                             class="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 pr-7 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
                                             placeholder="0">
                                         <span

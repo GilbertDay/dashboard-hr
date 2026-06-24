@@ -106,8 +106,7 @@ class CandidateSeeder extends Seeder
             // ─── 5. assessment_results (hanya jika ada skor asesmen) ────
             $assessment = $c['assessment'];
             $hasAssessment = $assessment['psikotes'] !== null
-                || $assessment['teknis'] !== null
-                || $assessment['wawancara'] !== null;
+                || $assessment['teknis'] !== null;
 
             if ($hasAssessment) {
                 DB::table('assessment_results')->insert([
@@ -116,7 +115,6 @@ class CandidateSeeder extends Seeder
                     'input_by_hr_id'   => $hrAdminId,
                     'psychotest_score' => $assessment['psikotes'],
                     'technical_score'  => $assessment['teknis'],
-                    'interview_score'  => $assessment['wawancara'],
                     'hr_notes'         => null,
                     'test_date'        => now()->subDays(rand(1, 5)),
                 ]);
@@ -142,10 +140,9 @@ class CandidateSeeder extends Seeder
                     'failed_components'         => null,
                     'ai_final_reasoning'        => $c['finalReasoning'] ?? 'Belum ada reasoning final.',
                     'component_score_breakdown' => json_encode([
-                        'cv'        => ['score' => $c['cvScore'], 'weight' => 40, 'weighted' => round($c['cvScore'] * 0.4, 2)],
-                        'psikotes'  => ['score' => $assessment['psikotes'] ?? 0, 'weight' => 20, 'weighted' => round(($assessment['psikotes'] ?? 0) * 0.2, 2)],
-                        'teknis'    => ['score' => $assessment['teknis'] ?? 0, 'weight' => 20, 'weighted' => round(($assessment['teknis'] ?? 0) * 0.2, 2)],
-                        'wawancara' => ['score' => $assessment['wawancara'] ?? 0, 'weight' => 20, 'weighted' => round(($assessment['wawancara'] ?? 0) * 0.2, 2)],
+                        'cv'       => ['score' => $c['cvScore'], 'weight' => 40, 'weighted' => round($c['cvScore'] * 0.4, 2)],
+                        'psikotes' => ['score' => $assessment['psikotes'] ?? 0, 'weight' => 30, 'weighted' => round(($assessment['psikotes'] ?? 0) * 0.3, 2)],
+                        'teknis'   => ['score' => $assessment['teknis'] ?? 0, 'weight' => 30, 'weighted' => round(($assessment['teknis'] ?? 0) * 0.3, 2)],
                     ]),
                     'is_overridden'         => false,
                     'overridden_by_hr_id'   => null,

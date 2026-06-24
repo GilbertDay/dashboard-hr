@@ -16,9 +16,8 @@ class SystemSettingsSeeder extends Seeder
             'default_psychotest_threshold' => 50.00,
             'default_technical_threshold'  => 50.00,
             'default_cv_weight'            => 40.00,
-            'default_psychotest_weight'    => 20.00,
-            'default_technical_weight'     => 20.00,
-            'default_interview_weight'     => 20.00,
+            'default_psychotest_weight'    => 30.00,
+            'default_technical_weight'     => 30.00,
             'updated_at'                   => now(),
         ]);
     }
