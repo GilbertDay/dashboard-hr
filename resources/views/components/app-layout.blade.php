@@ -18,6 +18,9 @@
             ['key' => 'posisi', 'label' => 'Posisi & Bobot', 'route' => 'page.posisi', 'icon' => 'scale'],
             ['key' => 'pengguna', 'label' => 'Pengguna', 'route' => 'page.pengguna', 'icon' => 'users'],
         ],
+        'Sistem' => [
+            ['key' => 'aktivitas', 'label' => 'Log Aktivitas', 'route' => 'page.aktivitas', 'icon' => 'clock', 'public' => true],
+        ],
     ];
 @endphp
 
@@ -75,7 +78,7 @@
                         $visibleItems = [];
                         if ($authUser) {
                             foreach ($items as $item) {
-                                if ($authUser->hasPrivilege($item['key'])) {
+                                if (! empty($item['public']) || $authUser->hasPrivilege($item['key'])) {
                                     $visibleItems[] = $item;
                                 }
                             }

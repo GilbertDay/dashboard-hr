@@ -81,11 +81,11 @@
                 @php
                     $total = array_sum($pos['weights']);
                     $totalColor =
-                        $total === 100 ? 'text-success-700' : ($total === 0 ? 'text-ink-soft' : 'text-danger-600');
+                        abs($total - 100) < 0.01 ? 'text-success-700' : ($total == 0 ? 'text-ink-soft' : 'text-danger-600');
                     $totalBg =
-                        $total === 100
+                        abs($total - 100) < 0.01
                             ? 'bg-success-50 text-success-700 ring-success-500/20'
-                            : ($total === 0
+                            : ($total == 0
                                 ? 'bg-canvas text-ink-soft ring-line'
                                 : 'bg-danger-50 text-danger-700 ring-danger-500/20');
                     $statusVariant = $pos['status'] === 'Dibuka' ? 'success' : 'neutral';
@@ -125,12 +125,12 @@
                                 @endforeach
                             </div>
 
-                            @if ($total === 0)
+                            @if ($total == 0)
                                 <div
                                     class="mt-3 flex items-center gap-1.5 rounded-lg border border-dashed border-brand-200 bg-brand-50/60 px-3 py-2 text-xs text-brand-700">
                                     <x-icon name="alert" class="h-3.5 w-3.5" /> Bobot belum dikonfigurasi.
                                 </div>
-                            @elseif ($total !== 100)
+                            @elseif (abs($total - 100) > 0.01)
                                 <div
                                     class="mt-3 flex items-center gap-1.5 rounded-lg bg-danger-50 px-3 py-2 text-xs text-danger-700 ring-1 ring-inset ring-danger-500/20">
                                     <x-icon name="alert" class="h-3.5 w-3.5" /> Total {{ $total }}% - harus
@@ -176,7 +176,7 @@
                 x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                 x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="w-full max-w-2xl rounded-2xl bg-surface shadow-xl ring-1 ring-line">
+                class="w-full max-w-5xl rounded-2xl bg-surface shadow-xl ring-1 ring-line">
 
                 <div class="flex items-center justify-between border-b border-line px-6 py-4">
                     <div>
@@ -317,6 +317,34 @@
                                 class="mt-2 flex items-center gap-1.5 text-xs text-success-700">
                                 <x-icon name="check-circle" class="h-3.5 w-3.5" /> Total bobot tepat 100%
                             </p>
+
+                            <div class="mt-4 border-t border-line pt-4">
+                                <p class="mb-3 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Threshold Minimum <span class="ml-1 font-normal normal-case text-ink-soft/60">(opsional)</span></p>
+                                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                    <div>
+                                        <label class="mb-1 block text-xs text-ink-soft">CV / Screening</label>
+                                        <input type="number" name="cv_min_threshold" min="0" max="100" step="1"
+                                            value="{{ old('cv_min_threshold') }}"
+                                            class="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                                            placeholder="–">
+                                    </div>
+                                    <div>
+                                        <label class="mb-1 block text-xs text-ink-soft">Psikotes</label>
+                                        <input type="number" name="psychotest_min_threshold" min="0" max="100" step="1"
+                                            value="{{ old('psychotest_min_threshold') }}"
+                                            class="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                                            placeholder="–">
+                                    </div>
+                                    <div>
+                                        <label class="mb-1 block text-xs text-ink-soft">Tes Teknis</label>
+                                        <input type="number" name="technical_min_threshold" min="0" max="100" step="1"
+                                            value="{{ old('technical_min_threshold') }}"
+                                            class="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                                            placeholder="–">
+                                    </div>
+                                </div>
+                                <p class="mt-1.5 text-[11px] text-ink-soft">Kandidat yang nilainya di bawah threshold ini otomatis tidak direkomendasikan.</p>
+                            </div>
                         </div>
 
                         {{-- Persyaratan --}}

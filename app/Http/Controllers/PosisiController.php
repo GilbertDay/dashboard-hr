@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EvaluationWeight;
 use App\Models\Position;
+use App\Support\LogsActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -31,10 +32,13 @@ class PosisiController extends Controller
             'department'         => ['required', 'string', 'max:100'],
             'job_description'    => ['nullable', 'string'],
             'is_active'          => ['nullable', 'boolean'],
-            'cv_weight'          => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'psychotest_weight'  => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'technical_weight'   => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'skills'             => ['nullable', 'array'],
+            'cv_weight'               => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'psychotest_weight'       => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'technical_weight'        => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'cv_min_threshold'        => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'psychotest_min_threshold' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'technical_min_threshold'  => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'skills'                  => ['nullable', 'array'],
             'skills.*'           => ['string', 'max:100'],
             'requirements'       => ['nullable', 'array'],
             'requirements.*'     => ['string', 'max:255'],
@@ -81,15 +85,96 @@ class PosisiController extends Controller
                 'cv_weight'                => $validated['cv_weight'] ?: null,
                 'psychotest_weight'        => $validated['psychotest_weight'] ?: null,
                 'technical_weight'         => $validated['technical_weight'] ?: null,
-                'cv_min_threshold'         => null,
-                'psychotest_min_threshold' => null,
-                'technical_min_threshold'  => null,
+                'cv_min_threshold'         => $validated['cv_min_threshold'] ?? null,
+                'psychotest_min_threshold' => $validated['psychotest_min_threshold'] ?? null,
+                'technical_min_threshold'  => $validated['technical_min_threshold'] ?? null,
                 'updated_at'               => now(),
             ]);
         }
 
+        LogsActivity::record('posisi', 'create', "Menambah posisi: {$position->name}", 'Position', $position->id);
+
         return redirect()->route('page.posisi')
             ->with('success', "Posisi \"{$position->name}\" berhasil ditambahkan.");
+    }
+
+    public function update(Request $request, string $slug)
+    {
+        $pos = Position::where('slug', $slug)->firstOrFail();
+
+        $validated = $request->validate([
+            'name'            => ['required', 'string', 'max:150'],
+            'department'      => ['required', 'string', 'max:100'],
+            'job_description' => ['nullable', 'string'],
+            'is_active'       => ['nullable', 'boolean'],
+            'skills'          => ['nullable', 'array'],
+            'skills.*'        => ['string', 'max:100'],
+            'requirements'    => ['nullable', 'array'],
+            'requirements.*'  => ['string', 'max:255'],
+        ]);
+
+        $skills = array_values(array_filter($validated['skills'] ?? [], fn ($s) => trim($s) !== ''));
+        $requirements = array_values(array_filter($validated['requirements'] ?? [], fn ($r) => trim($r) !== ''));
+
+        $pos->update([
+            'name'                 => $validated['name'],
+            'department'           => $validated['department'],
+            'job_description'      => $validated['job_description'] ?? '',
+            'minimum_requirements' => implode("\n", $requirements),
+            'skills'               => $skills ?: null,
+            'is_active'            => (bool) ($validated['is_active'] ?? false),
+        ]);
+
+        LogsActivity::record('posisi', 'update', "Update posisi: {$pos->name}", 'Position', $pos->id);
+
+        return redirect()->route('page.posisi.show', $slug)
+            ->with('success', "Posisi \"{$pos->name}\" berhasil diperbarui.");
+    }
+
+    public function updateWeights(Request $request, string $slug)
+    {
+        $pos = Position::where('slug', $slug)->firstOrFail();
+
+        $validated = $request->validate([
+            'cv_weight'                => ['required', 'numeric', 'min:0', 'max:100'],
+            'psychotest_weight'        => ['required', 'numeric', 'min:0', 'max:100'],
+            'technical_weight'         => ['required', 'numeric', 'min:0', 'max:100'],
+            'cv_min_threshold'         => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'psychotest_min_threshold' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'technical_min_threshold'  => ['nullable', 'numeric', 'min:0', 'max:100'],
+        ]);
+
+        $total = $validated['cv_weight'] + $validated['psychotest_weight'] + $validated['technical_weight'];
+        if (abs($total - 100) > 0.01) {
+            return back()
+                ->withErrors(['weights' => "Total bobot harus 100%. Saat ini {$total}%."])
+                ->withInput();
+        }
+
+        $ew = EvaluationWeight::where('position_id', $pos->id)->first();
+        $weightData = [
+            'cv_weight'                => $validated['cv_weight'],
+            'psychotest_weight'        => $validated['psychotest_weight'],
+            'technical_weight'         => $validated['technical_weight'],
+            'cv_min_threshold'         => $validated['cv_min_threshold'] ?? null,
+            'psychotest_min_threshold' => $validated['psychotest_min_threshold'] ?? null,
+            'technical_min_threshold'  => $validated['technical_min_threshold'] ?? null,
+            'updated_at'               => now(),
+        ];
+
+        if ($ew) {
+            $ew->update($weightData);
+        } else {
+            EvaluationWeight::create(array_merge($weightData, [
+                'id'          => Str::uuid()->toString(),
+                'position_id' => $pos->id,
+            ]));
+        }
+
+        LogsActivity::record('posisi', 'update', "Update bobot posisi: {$pos->name}", 'Position', $pos->id);
+
+        return redirect()->route('page.posisi.show', $slug)
+            ->with('success', 'Bobot evaluasi berhasil diperbarui.');
     }
 
     public function show(string $slug)
@@ -116,10 +201,15 @@ class PosisiController extends Controller
             'job_description' => $pos->job_description,
             'applicants'      => $pos->applications->count(),
             'status'          => $pos->is_active ? 'Dibuka' : 'Ditutup',
-            'weights'         => [
+            'weights'     => [
                 'CV / Screening' => (float) ($ew?->cv_weight ?? 0),
                 'Psikotes'       => (float) ($ew?->psychotest_weight ?? 0),
                 'Tes Teknis'     => (float) ($ew?->technical_weight ?? 0),
+            ],
+            'thresholds'  => [
+                'cv'         => $ew?->cv_min_threshold !== null ? (float) $ew->cv_min_threshold : null,
+                'psychotest' => $ew?->psychotest_min_threshold !== null ? (float) $ew->psychotest_min_threshold : null,
+                'technical'  => $ew?->technical_min_threshold !== null ? (float) $ew->technical_min_threshold : null,
             ],
             'skills'       => $pos->skills ?? [],
             'requirements' => $requirements,

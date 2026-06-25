@@ -192,7 +192,7 @@ Prinsip utama: sistem **membantu**, bukan menggantikan keputusan HR. Keputusan a
 
 > Database: PostgreSQL
 > Backend: Django
-> Status threshold mechanism: **Option B** (threshold minimum per komponen, dengan default global yang bisa di-override per posisi)
+> Status threshold mechanism: (threshold minimum per komponen, dengan default global yang bisa di-override per posisi)
 > Skala skor: 0–100 (decimal, 2 angka desimal)
 
 ---

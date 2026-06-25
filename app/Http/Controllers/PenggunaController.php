@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\HrUser;
 use Carbon\Carbon;
 
@@ -17,6 +18,11 @@ class PenggunaController extends Controller
             'lastActive' => $u->created_at ? Carbon::parse($u->created_at)->diffForHumans() : '-',
         ])->all();
 
-        return view('pages.pengguna', compact('users'));
+        $recentLogs = ActivityLog::with('user')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('pages.pengguna', compact('users', 'recentLogs'));
     }
 }

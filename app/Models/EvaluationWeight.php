@@ -15,6 +15,7 @@ class EvaluationWeight extends Model
         'id', 'position_id',
         'cv_weight', 'psychotest_weight', 'technical_weight',
         'cv_min_threshold', 'psychotest_min_threshold', 'technical_min_threshold',
+        'threshold_highly_recommended',
         'qdrant_point_id', 'updated_at',
     ];
 

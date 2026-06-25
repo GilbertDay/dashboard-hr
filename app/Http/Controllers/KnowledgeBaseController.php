@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KnowledgeBaseContent;
 use App\Models\Position;
+use App\Support\LogsActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -101,6 +102,12 @@ class KnowledgeBaseController extends Controller
         // TODO: Trigger Django API to sync this content to Qdrant.
         // After save, POST to /api/kb/sync/{id} → Django embeds → Qdrant upsert,
         // then update sync_status to 'processing' and later 'indexed' or 'failed'.
+
+        $positionName = Position::find($validated['position_id'])?->name ?? $validated['position_id'];
+        $categoryLabel = self::CATEGORY_LABELS[$validated['category']] ?? $validated['category'];
+        $logAction = $isNew ? 'create' : 'update';
+        $logDesc = ($isNew ? 'Menambah' : 'Mengubah') . " knowledge base: {$categoryLabel} — {$positionName}";
+        LogsActivity::record('knowledge_base', $logAction, $logDesc, 'KnowledgeBaseContent', $kb->id);
 
         $action = $isNew ? 'ditambahkan' : 'diperbarui';
 

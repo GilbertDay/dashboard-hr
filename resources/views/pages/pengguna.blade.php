@@ -61,21 +61,31 @@
 
     {{-- Activity log --}}
     <div class="mt-8">
-        <x-section-header title="Log Aktivitas Sensitif"
-            subtitle="Perubahan knowledge base, bobot, dan akun pengguna" />
+        <div class="mb-3 flex items-center justify-between">
+            <x-section-header title="Log Aktivitas Terbaru"
+                subtitle="5 aktivitas terakhir seluruh pengguna HR" />
+            <a href="{{ route('page.aktivitas') }}"
+               class="text-xs font-medium text-brand-600 hover:text-brand-800">Lihat semua →</a>
+        </div>
         <div class="card divide-y divide-line overflow-hidden">
-            @foreach ([['user' => 'Rani Anggita', 'action' => 'Memperbarui bobot evaluasi - Sous Chef', 'time' => '3 jam lalu', 'icon' => 'scale'], ['user' => 'Rani Anggita', 'action' => 'Menambah konten Knowledge Base - Kompetensi Sous Chef', 'time' => '3 hari lalu', 'icon' => 'book'], ['user' => 'Bayu Saputra', 'action' => 'Menginput skor asesmen - Andra Wijaya', 'time' => '4 hari lalu', 'icon' => 'edit'], ['user' => 'Rani Anggita', 'action' => 'Menghapus Knowledge Base - JD lama Restaurant Manager', 'time' => '1 minggu lalu', 'icon' => 'alert']] as $log)
+            @forelse ($recentLogs as $log)
+                @php
+                    $moduleIcons = ['posisi' => 'scale', 'knowledge_base' => 'book', 'asesmen' => 'edit', 'final_scoring' => 'award', 'pengguna' => 'users'];
+                    $icon = $moduleIcons[$log->module] ?? 'clock';
+                @endphp
                 <div class="flex items-center gap-3 px-4 py-3 text-sm">
-                    <span
-                        class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-canvas ring-1 ring-inset ring-line text-ink-soft">
-                        <x-icon :name="$log['icon']" class="h-4 w-4" />
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-canvas ring-1 ring-inset ring-line text-ink-soft">
+                        <x-icon :name="$icon" class="h-4 w-4" />
                     </span>
                     <p class="flex-1 text-ink-soft">
-                        <span class="font-semibold text-ink">{{ $log['user'] }}</span> · {{ $log['action'] }}
+                        <span class="font-semibold text-ink">{{ $log->user?->name ?? '—' }}</span>
+                        · {{ $log->description }}
                     </p>
-                    <span class="shrink-0 text-xs text-ink-soft">{{ $log['time'] }}</span>
+                    <span class="shrink-0 text-xs text-ink-soft">{{ $log->created_at->diffForHumans() }}</span>
                 </div>
-            @endforeach
+            @empty
+                <div class="px-4 py-6 text-center text-sm text-ink-soft">Belum ada aktivitas tercatat.</div>
+            @endforelse
         </div>
     </div>
 

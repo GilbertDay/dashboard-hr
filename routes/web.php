@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AktivitasController;
 use App\Http\Controllers\AsesmenController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KnowledgeBaseController;
@@ -39,6 +40,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/posisi', [PosisiController::class, 'index'])->name('page.posisi')->middleware('privilege:posisi');
     Route::post('/posisi', [PosisiController::class, 'store'])->name('page.posisi.store')->middleware('privilege:posisi');
     Route::get('/posisi/{slug}', [PosisiController::class, 'show'])->name('page.posisi.show')->middleware('privilege:posisi');
+    Route::put('/posisi/{slug}', [PosisiController::class, 'update'])->name('page.posisi.update')->middleware('privilege:posisi');
+    Route::put('/posisi/{slug}/weights', [PosisiController::class, 'updateWeights'])->name('page.posisi.update-weights')->middleware('privilege:posisi');
 
     Route::get('/pengguna', PenggunaController::class)->name('page.pengguna')->middleware('privilege:pengguna');
+
+    Route::get('/aktivitas', [AktivitasController::class, 'index'])->name('page.aktivitas');
 });

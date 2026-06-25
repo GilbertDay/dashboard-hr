@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\MapsCandidate;
+use App\Models\Application;
+use App\Support\LogsActivity;
 
 class AsesmenController extends Controller
 {
@@ -87,6 +89,11 @@ class AsesmenController extends Controller
                 'test_date'        => now(),
             ]);
         }
+
+        $app = Application::with(['candidate', 'position'])->find($applicationId);
+        $candidateName = $app?->candidate?->full_name ?? 'Kandidat';
+        $positionName  = $app?->position?->name ?? 'Posisi';
+        LogsActivity::record('asesmen', 'input', "Input skor asesmen: {$candidateName} — {$positionName}", 'Application', $applicationId);
 
         return back()
             ->withFragment('kandidat-' . $applicationId)
