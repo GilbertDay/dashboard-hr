@@ -62,23 +62,29 @@
     {{-- Activity log --}}
     <div class="mt-8">
         <div class="mb-3 flex items-center justify-between">
-            <x-section-header title="Log Aktivitas Terbaru"
-                subtitle="5 aktivitas terakhir seluruh pengguna HR" />
+            <x-section-header title="Log Aktivitas Terbaru" subtitle="5 aktivitas terakhir seluruh pengguna HR" />
             <a href="{{ route('page.aktivitas') }}"
-               class="text-xs font-medium text-brand-600 hover:text-brand-800">Lihat semua →</a>
+                class="text-xs font-medium text-brand-600 hover:text-brand-800">Lihat semua →</a>
         </div>
         <div class="card divide-y divide-line overflow-hidden">
             @forelse ($recentLogs as $log)
                 @php
-                    $moduleIcons = ['posisi' => 'scale', 'knowledge_base' => 'book', 'asesmen' => 'edit', 'final_scoring' => 'award', 'pengguna' => 'users'];
+                    $moduleIcons = [
+                        'posisi' => 'scale',
+                        'knowledge_base' => 'book',
+                        'asesmen' => 'edit',
+                        'final_scoring' => 'award',
+                        'pengguna' => 'users',
+                    ];
                     $icon = $moduleIcons[$log->module] ?? 'clock';
                 @endphp
                 <div class="flex items-center gap-3 px-4 py-3 text-sm">
-                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-canvas ring-1 ring-inset ring-line text-ink-soft">
+                    <span
+                        class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-canvas ring-1 ring-inset ring-line text-ink-soft">
                         <x-icon :name="$icon" class="h-4 w-4" />
                     </span>
                     <p class="flex-1 text-ink-soft">
-                        <span class="font-semibold text-ink">{{ $log->user?->name ?? '—' }}</span>
+                        <span class="font-semibold text-ink">{{ $log->user?->name ?? '-' }}</span>
                         · {{ $log->description }}
                     </p>
                     <span class="shrink-0 text-xs text-ink-soft">{{ $log->created_at->diffForHumans() }}</span>

@@ -93,7 +93,7 @@ class AsesmenController extends Controller
         $app = Application::with(['candidate', 'position'])->find($applicationId);
         $candidateName = $app?->candidate?->full_name ?? 'Kandidat';
         $positionName  = $app?->position?->name ?? 'Posisi';
-        LogsActivity::record('asesmen', 'input', "Input skor asesmen: {$candidateName} — {$positionName}", 'Application', $applicationId);
+        LogsActivity::record('asesmen', 'input', "Input skor asesmen: {$candidateName} - {$positionName}", 'Application', $applicationId);
 
         return back()
             ->withFragment('kandidat-' . $applicationId)

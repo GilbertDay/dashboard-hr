@@ -40,16 +40,16 @@
         },
 
         get modalSubtitle() {
-            return this.editMode
-                ? 'Perubahan akan mereset status sinkronisasi ke Menunggu'
-                : 'Konten akan disimpan dengan status Menunggu Sinkronisasi';
+            return this.editMode ?
+                'Perubahan akan mereset status sinkronisasi ke Menunggu' :
+                'Konten akan disimpan dengan status Menunggu Sinkronisasi';
         },
 
         onPositionChange(e) {
             this.selectedPositionId = e.target.value;
-            this.selectedPositionName = e.target.selectedIndex > 0
-                ? e.target.options[e.target.selectedIndex].text
-                : '';
+            this.selectedPositionName = e.target.selectedIndex > 0 ?
+                e.target.options[e.target.selectedIndex].text :
+                '';
             this.checkDuplicate();
         },
 
@@ -76,7 +76,7 @@
                 const data = await res.json();
                 if (data.exists) {
                     this.duplicateInfo = data;
-                    this.title   = data.title;
+                    this.title = data.title;
                     this.content = data.content;
                 } else {
                     this.duplicateInfo = null;
@@ -90,27 +90,27 @@
         },
 
         openModal() {
-            this.editMode         = false;
-            this.duplicateInfo    = null;
+            this.editMode = false;
+            this.duplicateInfo = null;
             this.checkingDuplicate = false;
-            this.selectedPositionId   = '';
+            this.selectedPositionId = '';
             this.selectedPositionName = '';
             this.category = '';
-            this.title    = '';
-            this.content  = '';
+            this.title = '';
+            this.content = '';
             this.open = true;
             document.body.style.overflow = 'hidden';
         },
 
         openEdit(data) {
-            this.editMode         = true;
-            this.duplicateInfo    = null;
+            this.editMode = true;
+            this.duplicateInfo = null;
             this.checkingDuplicate = false;
-            this.selectedPositionId   = data.position_id;
+            this.selectedPositionId = data.position_id;
             this.selectedPositionName = data.position_name;
             this.category = data.category;
-            this.title    = data.title;
-            this.content  = data.content;
+            this.title = data.title;
+            this.content = data.content;
             this.open = true;
             document.body.style.overflow = 'hidden';
         },
@@ -133,10 +133,10 @@
         {{-- Tab filter --}}
         @php
             $tabs = [
-                'all'                => 'Semua',
-                'job_description'    => 'Job Description',
-                'competency'         => 'Kompetensi',
-                'requirement'        => 'Persyaratan',
+                'all' => 'Semua',
+                'job_description' => 'Job Description',
+                'competency' => 'Kompetensi',
+                'requirement' => 'Persyaratan',
                 'evaluation_criteria' => 'Kriteria',
             ];
         @endphp
@@ -151,7 +151,8 @@
                 <a href="{{ route('page.knowledge-base', $params) }}"
                     @class([
                         'shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-colors',
-                        'bg-surface shadow-sm ring-1 ring-line text-ink' => $activeCategory === $key,
+                        'bg-surface shadow-sm ring-1 ring-line text-ink' =>
+                            $activeCategory === $key,
                         'text-ink-soft hover:text-ink' => $activeCategory !== $key,
                     ])>{{ $label }}</a>
             @endforeach
@@ -163,15 +164,17 @@
             <select onchange="window.location.href=this.value"
                 class="rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100">
                 @php $baseParams = $activeCategory !== 'all' ? ['category' => $activeCategory] : []; @endphp
-                <option value="{{ route('page.knowledge-base', $baseParams) }}"
-                    @selected($activePosition === 'all')>Semua Posisi</option>
+                <option value="{{ route('page.knowledge-base', $baseParams) }}" @selected($activePosition === 'all')>Semua
+                    Posisi</option>
                 @foreach ($positions as $pos)
-                    <option value="{{ route('page.knowledge-base', array_merge($baseParams, ['position' => $pos->id])) }}"
+                    <option
+                        value="{{ route('page.knowledge-base', array_merge($baseParams, ['position' => $pos->id])) }}"
                         @selected($activePosition === $pos->id)>{{ $pos->name }}</option>
                 @endforeach
             </select>
             @if ($activePosition !== 'all' || $activeCategory !== 'all')
-                <a href="{{ route('page.knowledge-base') }}" class="text-xs text-ink-soft hover:text-ink">Reset filter</a>
+                <a href="{{ route('page.knowledge-base') }}" class="text-xs text-ink-soft hover:text-ink">Reset
+                    filter</a>
             @endif
         </div>
 
@@ -183,9 +186,9 @@
                         $sv = $kb['variant'] ?? 'neutral';
                         $typeColors = [
                             'Job Description' => 'bg-brand-50 text-brand-800 ring-brand-200',
-                            'Kompetensi'      => 'bg-success-50 text-success-700 ring-success-500/20',
-                            'Persyaratan'     => 'bg-info-50 text-info-700 ring-info-500/25',
-                            'Kriteria'        => 'bg-canvas text-ink-soft ring-line',
+                            'Kompetensi' => 'bg-success-50 text-success-700 ring-success-500/20',
+                            'Persyaratan' => 'bg-info-50 text-info-700 ring-info-500/25',
+                            'Kriteria' => 'bg-canvas text-ink-soft ring-line',
                         ];
                         $typeColor = $typeColors[$kb['type']] ?? $typeColors['Kriteria'];
                     @endphp
@@ -226,8 +229,7 @@
                                         <span class="h-1.5 w-1.5 rounded-full bg-ink-soft/40"></span> Menunggu sync
                                     </span>
                                 @endif
-                                <button
-                                    @click="openEdit(@js(['position_id' => $kb['position_id'], 'position_name' => $kb['position'], 'category' => $kb['category'], 'title' => $kb['title'], 'content' => $kb['content']]))"
+                                <button @click="openEdit(@js(['position_id' => $kb['position_id'], 'position_name' => $kb['position'], 'category' => $kb['category'], 'title' => $kb['title'], 'content' => $kb['content']]))"
                                     class="grid h-8 w-8 place-items-center rounded-lg border border-line text-ink-soft hover:text-ink">
                                     <x-icon name="edit" class="h-4 w-4" />
                                 </button>
@@ -289,19 +291,19 @@
                             <x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
                             <div class="text-xs text-brand-800">
                                 <strong>Konten sudah ada untuk kombinasi ini.</strong>
-                                Form beralih ke mode Edit — field Judul dan Konten telah diisi dengan data yang ada.
+                                Form beralih ke mode Edit - field Judul dan Konten telah diisi dengan data yang ada.
                             </div>
                         </div>
 
                         {{-- Checking spinner --}}
-                        <div x-show="checkingDuplicate"
-                            class="flex items-center gap-2 text-xs text-ink-soft">
-                            <span class="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink-soft"></span>
+                        <div x-show="checkingDuplicate" class="flex items-center gap-2 text-xs text-ink-soft">
+                            <span
+                                class="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink-soft"></span>
                             Memeriksa duplikat…
                         </div>
 
                         <div class="grid gap-4 sm:grid-cols-2">
-                            {{-- Add mode: actual selects (no name — hidden inputs carry the values) --}}
+                            {{-- Add mode: actual selects (no name - hidden inputs carry the values) --}}
                             <div x-show="!editMode">
                                 <label class="mb-1 block text-xs font-semibold text-ink">Posisi <span
                                         class="text-danger-600">*</span></label>

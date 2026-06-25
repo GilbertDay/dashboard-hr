@@ -40,10 +40,14 @@
         addReq() { this.requirements.push(''); },
         removeReq(i) { if (this.requirements.length > 1) this.requirements.splice(i, 1); },
 
-        openModal(name) { this.modal = name;
-            document.body.style.overflow = 'hidden'; },
-        closeModal() { this.modal = null;
-            document.body.style.overflow = ''; },
+        openModal(name) {
+            this.modal = name;
+            document.body.style.overflow = 'hidden';
+        },
+        closeModal() {
+            this.modal = null;
+            document.body.style.overflow = '';
+        },
     }" @keydown.escape.window="closeModal()">
 
         <div class="mb-6 flex items-center gap-2 text-sm text-ink-soft">
@@ -180,14 +184,15 @@
                 @php
                     $thresholdMap = [
                         'CV / Screening' => $pos['thresholds']['cv'],
-                        'Psikotes'       => $pos['thresholds']['psychotest'],
-                        'Tes Teknis'     => $pos['thresholds']['technical'],
+                        'Psikotes' => $pos['thresholds']['psychotest'],
+                        'Tes Teknis' => $pos['thresholds']['technical'],
                     ];
                     $hasThreshold = collect($thresholdMap)->contains(fn($v) => $v !== null);
                 @endphp
                 @if ($hasThreshold)
                     <div class="mt-4 border-t border-line pt-4">
-                        <p class="mb-3 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Threshold Minimum</p>
+                        <p class="mb-3 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Threshold
+                            Minimum</p>
                         <div class="grid grid-cols-3 gap-3">
                             @foreach ($thresholdMap as $label => $val)
                                 <div class="rounded-xl bg-canvas px-3 py-2.5 ring-1 ring-inset ring-line">
@@ -295,7 +300,7 @@
                                 <div>
                                     <p class="text-sm font-semibold text-ink">Status Posisi</p>
                                     <p class="text-xs text-ink-soft"
-                                        x-text="isActive ? 'Dibuka — menerima lamaran' : 'Ditutup — tidak menerima lamaran'">
+                                        x-text="isActive ? 'Dibuka - menerima lamaran' : 'Ditutup - tidak menerima lamaran'">
                                     </p>
                                 </div>
                                 <button type="button" @click="isActive = !isActive"
@@ -485,7 +490,8 @@
                                     </div>
                                     <div>
                                         <label class="mb-1.5 block text-xs text-ink-soft">Tes Teknis <span
-                                                class="font-normal text-ink-soft/60">(kosongkan jika tidak ada)</span></label>
+                                                class="font-normal text-ink-soft/60">(kosongkan jika tidak
+                                                ada)</span></label>
                                         <input type="number" name="technical_min_threshold" x-model="techThresh"
                                             min="0" max="100" step="1" placeholder="–"
                                             class="w-full rounded-xl border border-line bg-canvas px-3 py-2.5 text-sm tabular-nums text-ink placeholder-ink-soft/40 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/20" />

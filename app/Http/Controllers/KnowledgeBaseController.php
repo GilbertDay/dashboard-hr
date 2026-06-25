@@ -44,7 +44,7 @@ class KnowledgeBaseController extends Controller
             $query->where('position_id', $activePosition);
         }
 
-        $knowledgeBase = $query->get()->map(fn ($kb) => $this->mapKb($kb))->all();
+        $knowledgeBase = $query->get()->map(fn($kb) => $this->mapKb($kb))->all();
         $positions = Position::where('is_active', true)->orderBy('name')->get();
 
         return view('pages.knowledge-base', compact('knowledgeBase', 'positions', 'activeCategory', 'activePosition'));
@@ -106,7 +106,7 @@ class KnowledgeBaseController extends Controller
         $positionName = Position::find($validated['position_id'])?->name ?? $validated['position_id'];
         $categoryLabel = self::CATEGORY_LABELS[$validated['category']] ?? $validated['category'];
         $logAction = $isNew ? 'create' : 'update';
-        $logDesc = ($isNew ? 'Menambah' : 'Mengubah') . " knowledge base: {$categoryLabel} — {$positionName}";
+        $logDesc = ($isNew ? 'Menambah' : 'Mengubah') . " knowledge base: {$categoryLabel} - {$positionName}";
         LogsActivity::record('knowledge_base', $logAction, $logDesc, 'KnowledgeBaseContent', $kb->id);
 
         $action = $isNew ? 'ditambahkan' : 'diperbarui';
