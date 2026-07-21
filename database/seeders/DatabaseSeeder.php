@@ -24,7 +24,6 @@ class DatabaseSeeder extends Seeder
             SystemSettingsSeeder::class,
             HrUserSeeder::class,
             PositionSeeder::class,
-            CandidateSeeder::class,
             PrivilegeSeeder::class,
         ]);
     }

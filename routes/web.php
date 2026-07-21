@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('page.dashboard'));
 
-Route::get('/api/jobs', [PosisiController::class, 'activeJobs'])->name('api.jobs');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('page.login');

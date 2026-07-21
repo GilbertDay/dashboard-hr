@@ -1,26 +1,29 @@
 <x-app-layout title="Ranking Akhir" active="ranking-akhir" stage="Tahap 3 - Rekomendasi Final">
 
-    <div
-        class="mb-5 flex items-center justify-between rounded-xl border border-success-500/30 bg-success-50 px-5 py-3.5">
-        <div class="flex items-center gap-2 text-sm text-success-700">
-            <x-icon name="check-circle" class="h-5 w-5" />
-            <span>AI Scoring Final selesai diproses - <strong>{{ now()->format('d M Y, H:i') }}</strong></span>
+    @if ($lastScoredAt)
+        <div
+            class="mb-5 flex items-center justify-between rounded-xl border border-success-500/30 bg-success-50 px-5 py-3.5">
+            <div class="flex items-center gap-2 text-sm text-success-700">
+                <x-icon name="check-circle" class="h-5 w-5" />
+                <span>AI Scoring Final selesai diproses -
+                    <strong>{{ $lastScoredAt->format('d M Y, H:i') }}</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-canvas">
+                    <x-icon name="download" class="h-4 w-4" /> Export PDF
+                </button>
+                <button
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-canvas">
+                    <x-icon name="download" class="h-4 w-4" /> Export Excel
+                </button>
+            </div>
         </div>
-        <div class="flex items-center gap-2">
-            <button
-                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-canvas">
-                <x-icon name="download" class="h-4 w-4" /> Export PDF
-            </button>
-            <button
-                class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-canvas">
-                <x-icon name="download" class="h-4 w-4" /> Export Excel
-            </button>
-        </div>
-    </div>
+    @endif
 
     @if ($viewMode === 'index')
         <div class="mb-6">
-            <p class="text-sm text-ink-soft">Pilih posisi untuk melihat hasil akhir *AI Scoring* dan rekomendasi
+            <p class="text-sm text-ink-soft">Pilih posisi untuk melihat hasil akhir dan rekomendasi
                 kandidat.</p>
         </div>
 

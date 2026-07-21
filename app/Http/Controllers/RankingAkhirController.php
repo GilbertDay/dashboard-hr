@@ -16,6 +16,8 @@ class RankingAkhirController extends Controller
         if (! $posFilter || $posFilter === 'all') {
             $applications = $this->loadApplications();
             $groupedStats = [];
+            $lastScoredAt = null;
+
             foreach ($applications as $app) {
                 $mapped = $this->mapCandidate($app);
                 $key = $mapped['positionKey'];
@@ -30,12 +32,20 @@ class RankingAkhirController extends Controller
                 elseif ($cat === 'Not Recommended') $groupedStats[$key]['not_rec']++;
 
                 $groupedStats[$key]['total']++;
+
+                if ($app->finalResult?->evaluated_at) {
+                    $ts = \Carbon\Carbon::parse($app->finalResult->evaluated_at);
+                    if (! $lastScoredAt || $ts->gt($lastScoredAt)) {
+                        $lastScoredAt = $ts;
+                    }
+                }
             }
 
             return view('pages.ranking-akhir', [
                 'viewMode'     => 'index',
                 'positions'    => $this->loadPositions(),
                 'groupedStats' => $groupedStats,
+                'lastScoredAt' => $lastScoredAt,
             ]);
         }
 
@@ -47,8 +57,17 @@ class RankingAkhirController extends Controller
         $applications = $this->loadApplications([], $wheres);
 
         $candidates = [];
+        $lastScoredAt = null;
+
         foreach ($applications as $app) {
             $candidates[] = $this->mapCandidate($app);
+
+            if ($app->finalResult?->evaluated_at) {
+                $ts = \Carbon\Carbon::parse($app->finalResult->evaluated_at);
+                if (! $lastScoredAt || $ts->gt($lastScoredAt)) {
+                    $lastScoredAt = $ts;
+                }
+            }
         }
 
         // Urutkan berdasarkan finalRank (ascending), fallback ke rank awal
@@ -64,9 +83,10 @@ class RankingAkhirController extends Controller
         }
 
         return view('pages.ranking-akhir', [
-            'viewMode'   => 'detail',
-            'position'   => $position,
-            'candidates' => $candidates,
+            'viewMode'    => 'detail',
+            'position'    => $position,
+            'candidates'  => $candidates,
+            'lastScoredAt' => $lastScoredAt,
         ]);
     }
 }

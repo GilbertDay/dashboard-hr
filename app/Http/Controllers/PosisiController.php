@@ -213,6 +213,34 @@ class PosisiController extends Controller
         ]);
     }
 
+    public function jobDetail(string $slug)
+    {
+        $pos = Position::where('slug', $slug)->where('is_active', true)->first();
+
+        if (! $pos) {
+            return response()->json(['code' => 404, 'message' => 'Position not found'], 404);
+        }
+
+        return response()->json([
+            'code'    => 200,
+            'message' => 'OK',
+            'data'    => [
+                'id'                   => $pos->id,
+                'slug'                 => $pos->slug,
+                'name'                 => $pos->name,
+                'department'           => $pos->department,
+                'type'                 => $pos->type,
+                'salary'               => $pos->salary,
+                'benefits'             => $pos->benefits,
+                'job_description'      => $pos->job_description,
+                'skills'               => $pos->skills ?? [],
+                'minimum_requirements' => array_values(
+                    array_filter(explode("\n", $pos->minimum_requirements ?? ''), fn ($r) => trim($r) !== '')
+                ),
+            ],
+        ]);
+    }
+
     private function mapPosition(Position $pos): array
     {
         $ew = $pos->evaluationWeight;
