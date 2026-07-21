@@ -186,6 +186,33 @@ class PosisiController extends Controller
         return view('pages.posisi-detail', ['pos' => $this->mapPosition($pos)]);
     }
 
+    public function activeJobs()
+    {
+        $positions = Position::where('is_active', true)
+            ->orderBy('created_at')
+            ->get()
+            ->map(fn ($pos) => [
+                'id'                   => $pos->id,
+                'slug'                 => $pos->slug,
+                'name'                 => $pos->name,
+                'department'           => $pos->department,
+                'type'                 => $pos->type,
+                'salary'               => $pos->salary,
+                'benefits'             => $pos->benefits,
+                'job_description'      => $pos->job_description,
+                'skills'               => $pos->skills ?? [],
+                'minimum_requirements' => array_values(
+                    array_filter(explode("\n", $pos->minimum_requirements ?? ''), fn ($r) => trim($r) !== '')
+                ),
+            ]);
+
+        return response()->json([
+            'code'    => 200,
+            'message' => 'OK',
+            'data'    => $positions,
+        ]);
+    }
+
     private function mapPosition(Position $pos): array
     {
         $ew = $pos->evaluationWeight;
