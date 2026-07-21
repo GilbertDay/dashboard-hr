@@ -49,9 +49,26 @@ trait MapsCandidate
             'name'           => $app->candidate->full_name,
             'initials'       => $initials,
             'position'       => $app->position->name,
-            'experience'     => $cvProfile?->work_history ?? '',
+            'experience'     => (function () use ($cvProfile) {
+                $wh = $cvProfile?->work_history;
+                if (!$wh) return '';
+                $arr = is_string($wh) ? json_decode($wh, true) : $wh;
+                $first = $arr[0] ?? null;
+                if (!$first) return '';
+                return ($first['title'] ?? '') . ' - ' . ($first['company'] ?? '') . ' • ' . ($first['period'] ?? '');
+            })(),
             'location'       => $structuredData['location'] ?? '',
-            'education'      => $cvProfile?->education_history ?? '',
+            'education'      => (function () use ($cvProfile) {
+                $eh = $cvProfile?->education_history;
+                if (!$eh) return null;
+                $arr = is_string($eh) ? json_decode($eh, true) : $eh;
+                $first = $arr[0] ?? null;
+                if (!$first) return null;
+                $inst   = $first['institution'] ?? null;
+                $degree = $first['degree'] ?? null;
+                if (!$inst && !$degree) return null;
+                return implode(' - ', array_filter([$inst, $degree]));
+            })(),
             'cvScore'        => (int) $cvScore,
             'rank'           => $screening?->initial_rank,
             'category'       => $category,
