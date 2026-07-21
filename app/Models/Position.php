@@ -14,12 +14,14 @@ class Position extends Model
     protected $fillable = [
         'id', 'slug', 'name', 'department', 'job_description',
         'minimum_requirements', 'skills', 'is_active', 'created_at',
+        'type', 'salary', 'benefits',
     ];
 
     protected $casts = [
         'skills' => 'array',
         'is_active' => 'boolean',
         'created_at' => 'datetime',
+        'salary' => 'integer',
     ];
 
     public function evaluationWeight()
