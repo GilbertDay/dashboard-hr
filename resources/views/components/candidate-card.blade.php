@@ -64,7 +64,7 @@
             class="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
             <x-icon name="sparkles" class="h-3.5 w-3.5" /> AI Reasoning
         </p>
-        <p class="text-sm leading-relaxed text-ink-soft {{ $featured ? '' : 'line-clamp-2' }}">{{ $c['reasoning'] }}</p>
+        <p class="text-sm leading-relaxed text-ink-soft">{{ $c['reasoning'] }}</p>
     </div>
 
     {{-- Alternative position --}}
