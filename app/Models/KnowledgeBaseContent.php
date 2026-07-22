@@ -12,16 +12,15 @@ class KnowledgeBaseContent extends Model
 
     protected $fillable = [
         'id', 'position_id', 'category', 'title', 'content',
-        'sync_status', 'chunk_count', 'qdrant_point_ids', 'last_synced_at',
-    ];
-
-    protected $casts = [
-        'qdrant_point_ids' => 'array',
-        'last_synced_at' => 'datetime',
     ];
 
     public function position()
     {
         return $this->belongsTo(Position::class, 'position_id');
+    }
+
+    public function chunks()
+    {
+        return $this->hasMany(KnowledgeBaseChunks::class, 'content_id');
     }
 }
