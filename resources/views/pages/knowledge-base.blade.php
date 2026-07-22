@@ -356,8 +356,8 @@
                         <div
                             class="flex items-start gap-2 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 px-4 py-3">
                             <x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
-                            <p class="text-xs text-brand-800">Konten akan dikirim ke Django untuk diproses dan disimpan ke
-                                Qdrant.</p>
+                            <p class="text-xs text-brand-800">Konten akan diproses oleh AI dan disimpan ke database
+                                vector.</p>
                         </div>
 
                     </div>
