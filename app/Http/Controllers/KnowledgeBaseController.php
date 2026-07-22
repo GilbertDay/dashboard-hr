@@ -6,7 +6,7 @@ use App\Models\KnowledgeBaseContent;
 use App\Models\Position;
 use App\Support\LogsActivity;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
 
 class KnowledgeBaseController extends Controller
 {
@@ -17,26 +17,12 @@ class KnowledgeBaseController extends Controller
         'evaluation_criteria' => 'Kriteria',
     ];
 
-    private const STATUS_LABELS = [
-        'pending'    => 'Menunggu',
-        'processing' => 'Proses',
-        'indexed'    => 'Terindeks',
-        'failed'     => 'Gagal',
-    ];
-
-    private const STATUS_VARIANTS = [
-        'pending'    => 'neutral',
-        'processing' => 'info',
-        'indexed'    => 'success',
-        'failed'     => 'danger',
-    ];
-
     public function index(Request $request)
     {
         $activeCategory = $request->get('category', 'all');
         $activePosition = $request->get('position', 'all');
 
-        $query = KnowledgeBaseContent::with('position')->latest();
+        $query = KnowledgeBaseContent::with('position')->withCount('chunks')->latest();
         if ($activeCategory !== 'all') {
             $query->where('category', $activeCategory);
         }
@@ -78,41 +64,34 @@ class KnowledgeBaseController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'position_id' => ['required', 'string', 'exists:positions,id'],
-            'category'    => ['required', 'in:job_description,competency,requirement,evaluation_criteria'],
-            'title'       => ['required', 'string', 'max:255'],
-            'content'     => ['required', 'string'],
+            'position_id'  => ['required', 'string', 'exists:positions,id'],
+            'category'     => ['required', 'in:job_description,competency,requirement,evaluation_criteria'],
+            'title'        => ['nullable', 'string', 'max:255'],
+            'content_text' => ['required', 'string'],
         ]);
 
-        $kb    = KnowledgeBaseContent::firstOrNew([
-            'position_id' => $validated['position_id'],
-            'category'    => $validated['category'],
-        ]);
-        $isNew = ! $kb->exists;
+        $djangoUrl = rtrim(config('app.django_url', env('DJANGO_URL', 'http://localhost:8000')), '/');
 
-        if ($isNew) {
-            $kb->id = Str::uuid()->toString();
+        $response = Http::timeout(15)->post("{$djangoUrl}/api/knowledge-base/content", [
+            'position_id'  => $validated['position_id'],
+            'category'     => $validated['category'],
+            'title'        => $validated['title'] ?? null,
+            'content_text' => $validated['content_text'],
+        ]);
+
+        if ($response->failed()) {
+            $errorMsg = $response->json('detail') ?? $response->json('message') ?? 'Django tidak merespons.';
+            return back()->withInput()->with('error', "Gagal menyimpan konten: {$errorMsg}");
         }
 
-        $kb->title       = $validated['title'];
-        $kb->content     = $validated['content'];
-        $kb->sync_status = 'pending';
-        $kb->save();
-
-        // TODO: Trigger Django API to sync this content to Qdrant.
-        // After save, POST to /api/kb/sync/{id} → Django embeds → Qdrant upsert,
-        // then update sync_status to 'processing' and later 'indexed' or 'failed'.
-
-        $positionName = Position::find($validated['position_id'])?->name ?? $validated['position_id'];
+        $positionName  = Position::find($validated['position_id'])?->name ?? $validated['position_id'];
         $categoryLabel = self::CATEGORY_LABELS[$validated['category']] ?? $validated['category'];
-        $logAction = $isNew ? 'create' : 'update';
-        $logDesc = ($isNew ? 'Menambah' : 'Mengubah') . " knowledge base: {$categoryLabel} - {$positionName}";
-        LogsActivity::record('knowledge_base', $logAction, $logDesc, 'KnowledgeBaseContent', $kb->id);
+        $kbId          = $response->json('id');
 
-        $action = $isNew ? 'ditambahkan' : 'diperbarui';
+        LogsActivity::record('knowledge_base', 'create', "Menambah knowledge base: {$categoryLabel} - {$positionName}", 'KnowledgeBaseContent', $kbId);
 
         return redirect()->route('page.knowledge-base')
-            ->with('success', "Konten berhasil {$action}. Menunggu sinkronisasi ke Qdrant.");
+            ->with('success', 'Konten berhasil disimpan dan sedang diproses oleh Django.');
     }
 
     private function mapKb(KnowledgeBaseContent $kb): array
@@ -126,9 +105,7 @@ class KnowledgeBaseController extends Controller
             'content'     => $kb->content,
             'position'    => $kb->position?->name ?? '-',
             'updated'     => $kb->updated_at?->diffForHumans() ?? '-',
-            'status'      => self::STATUS_LABELS[$kb->sync_status] ?? $kb->sync_status,
-            'variant'     => self::STATUS_VARIANTS[$kb->sync_status] ?? 'neutral',
-            'chunks'      => $kb->chunk_count ?? 0,
+            'chunks'      => $kb->chunks_count ?? 0,
         ];
     }
 }
