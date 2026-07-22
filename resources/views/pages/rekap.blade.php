@@ -1,4 +1,4 @@
-<x-app-layout title="Rekap & Insight" active="rekap">
+<x-app-layout title="Rekap Skor" active="rekap">
 
     @php
         $monthLabels = collect($availableMonths)->mapWithKeys(function ($m) {
@@ -115,44 +115,6 @@
                     @endforeach
                 </tbody>
             </table>
-        </div>
-    </div>
-
-    {{-- AI Insight per posisi --}}
-    <div class="mt-8">
-        <x-section-header title="AI Insight per Posisi"
-            subtitle="Ringkasan evaluasi yang diproduksi sistem untuk setiap posisi aktif" />
-        <div class="grid gap-4 lg:grid-cols-3">
-            @php
-                $insights = [
-                    'manager-operasional' =>
-                        'Pool kandidat Manager Operasional didominasi profil S1 dengan rata-rata CV Match Score 73. Kandidat teratas (91) unggul jauh dari rata-rata, mengindikasikan gap kualifikasi yang cukup besar. Disarankan memperjelas kriteria penilaian kepemimpinan tim untuk meningkatkan diferensiasi skor di titik tengah.',
-                    'crew-store' =>
-                        'Posisi Crew Store memiliki distribusi skor yang merata (44–88). Kandidat terkuat berlatar fresh graduate dengan sertifikasi relevan - mengindikasikan bahwa pengalaman formal bukan satu-satunya prediktor. Pertimbangkan menaikkan bobot tes praktis kasir pada siklus berikutnya.',
-                    'cook-resto' =>
-                        'Cook Resto menghasilkan kandidat terkuat secara keseluruhan (skor 94) berkat spesialisasi Chinese cuisine yang langka. Persyaratan batas usia 30 tahun berhasil mengeliminasi satu kandidat yang tidak sesuai. Kriteria lokasi (Godean) terbukti efektif menyaring kandidat dengan komitmen penempatan.',
-                ];
-            @endphp
-            @foreach ($positions as $pos)
-                <div class="card p-5">
-                    <div class="mb-3 flex items-start justify-between gap-2">
-                        <div>
-                            <h3 class="font-display font-semibold text-ink">{{ $pos['title'] }}</h3>
-                            <p class="text-xs text-ink-soft">{{ $pos['department'] }} · {{ $pos['applicants'] }}
-                                pelamar</p>
-                        </div>
-                        <x-badge variant="success" dot>Dibuka</x-badge>
-                    </div>
-                    <div class="rounded-xl bg-canvas p-4 ring-1 ring-inset ring-line">
-                        <p
-                            class="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-700">
-                            <x-icon name="sparkles" class="h-3.5 w-3.5" /> Ringkasan Insight
-                        </p>
-                        <p class="text-sm leading-relaxed text-ink-soft">
-                            {{ $insights[$pos['key']] ?? 'Belum ada insight tersedia untuk posisi ini.' }}</p>
-                    </div>
-                </div>
-            @endforeach
         </div>
     </div>
 

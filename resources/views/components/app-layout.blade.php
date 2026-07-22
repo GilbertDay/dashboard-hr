@@ -11,7 +11,7 @@
             ['key' => 'ranking-awal', 'label' => 'Ranking Awal', 'route' => 'page.ranking-awal', 'icon' => 'list', 'tag' => 'Tahap 1'],
             ['key' => 'asesmen', 'label' => 'Input Asesmen', 'route' => 'page.asesmen', 'icon' => 'edit', 'tag' => 'Tahap 2'],
             ['key' => 'ranking-akhir', 'label' => 'Ranking Akhir', 'route' => 'page.ranking-akhir', 'icon' => 'award', 'tag' => 'Tahap 3'],
-            ['key' => 'rekap', 'label' => 'Rekap & Insight', 'route' => 'page.rekap', 'icon' => 'chart'],
+            ['key' => 'rekap', 'label' => 'Rekap Skor', 'route' => 'page.rekap', 'icon' => 'chart'],
         ],
         'Konfigurasi' => [
             ['key' => 'knowledge-base', 'label' => 'Knowledge Base', 'route' => 'page.knowledge-base', 'icon' => 'book'],
