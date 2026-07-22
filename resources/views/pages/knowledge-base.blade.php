@@ -18,7 +18,7 @@
         category: '',
         title: '',
         content: '',
-
+    
         get categoryLabel() {
             const labels = {
                 job_description: 'Job Description',
@@ -28,23 +28,23 @@
             };
             return labels[this.category] || '';
         },
-
+    
         get isDuplicate() { return !this.editMode && this.duplicateInfo !== null; },
-
+    
         get submitLabel() {
             return (this.editMode || this.isDuplicate) ? 'Perbarui Konten' : 'Simpan Konten';
         },
-
+    
         get modalTitle() {
             return this.editMode ? 'Edit Konten Knowledge Base' : 'Tambah Konten Knowledge Base';
         },
-
+    
         get modalSubtitle() {
             return this.editMode ?
-                'Perubahan akan mereset status sinkronisasi ke Menunggu' :
-                'Konten akan disimpan dengan status Menunggu Sinkronisasi';
+                'Perbarui konten knowledge base untuk posisi ini' :
+                'Tambah konten knowledge base untuk posisi ini';
         },
-
+    
         onPositionChange(e) {
             this.selectedPositionId = e.target.value;
             this.selectedPositionName = e.target.selectedIndex > 0 ?
@@ -52,11 +52,11 @@
                 '';
             this.checkDuplicate();
         },
-
+    
         onCategoryChange() {
             this.checkDuplicate();
         },
-
+    
         async checkDuplicate() {
             if (!this.selectedPositionId || !this.category || this.editMode) {
                 this.duplicateInfo = null;
@@ -88,7 +88,7 @@
                 this.checkingDuplicate = false;
             }
         },
-
+    
         openModal() {
             this.editMode = false;
             this.duplicateInfo = null;
@@ -101,7 +101,7 @@
             this.open = true;
             document.body.style.overflow = 'hidden';
         },
-
+    
         openEdit(data) {
             this.editMode = true;
             this.duplicateInfo = null;
@@ -114,7 +114,7 @@
             this.open = true;
             document.body.style.overflow = 'hidden';
         },
-
+    
         closeModal() {
             this.open = false;
             document.body.style.overflow = '';
@@ -183,7 +183,6 @@
             <div class="space-y-3">
                 @foreach ($knowledgeBase as $kb)
                     @php
-                        $sv = $kb['variant'] ?? 'neutral';
                         $typeColors = [
                             'Job Description' => 'bg-brand-50 text-brand-800 ring-brand-200',
                             'Kompetensi' => 'bg-success-50 text-success-700 ring-success-500/20',
@@ -203,7 +202,7 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span
                                         class="rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $typeColor }}">{{ $kb['type'] }}</span>
-                                    <x-badge :variant="$sv" dot>{{ $kb['status'] }}</x-badge>
+                                    {{-- <x-badge :variant="$sv" dot>{{ $kb['status'] }}</x-badge> --}}
                                 </div>
                                 <p class="mt-1 font-semibold text-ink">{{ $kb['title'] }}</p>
                                 <p class="mt-0.5 text-xs text-ink-soft">
@@ -214,21 +213,6 @@
                                 </p>
                             </div>
                             <div class="flex shrink-0 items-center gap-1.5">
-                                @if ($kb['status'] === 'Gagal')
-                                    <button
-                                        class="inline-flex h-8 items-center gap-1 rounded-lg border border-danger-500/30 bg-danger-50 px-2.5 text-xs font-semibold text-danger-700 hover:bg-danger-100">
-                                        <x-icon name="refresh" class="h-3.5 w-3.5" /> Coba ulang
-                                    </button>
-                                @elseif ($kb['status'] === 'Proses')
-                                    <span class="inline-flex items-center gap-1.5 text-xs text-info-700">
-                                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-info-500"></span> Sedang
-                                        diproses…
-                                    </span>
-                                @elseif ($kb['status'] === 'Menunggu')
-                                    <span class="inline-flex items-center gap-1.5 text-xs text-ink-soft">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-ink-soft/40"></span> Menunggu sync
-                                    </span>
-                                @endif
                                 <button @click="openEdit(@js(['position_id' => $kb['position_id'], 'position_name' => $kb['position'], 'category' => $kb['category'], 'title' => $kb['title'], 'content' => $kb['content']]))"
                                     class="grid h-8 w-8 place-items-center rounded-lg border border-line text-ink-soft hover:text-ink">
                                     <x-icon name="edit" class="h-4 w-4" />
@@ -364,7 +348,7 @@
                         <div>
                             <label class="mb-1 block text-xs font-semibold text-ink">Konten <span
                                     class="text-danger-600">*</span></label>
-                            <textarea name="content" rows="8" required x-model="content"
+                            <textarea name="content_text" rows="8" required x-model="content"
                                 class="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
                                 placeholder="Tulis konten knowledge base di sini. Konten ini akan digunakan sebagai dasar evaluasi AI untuk kandidat pada posisi yang dipilih."></textarea>
                         </div>
@@ -372,9 +356,8 @@
                         <div
                             class="flex items-start gap-2 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 px-4 py-3">
                             <x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
-                            <p class="text-xs text-brand-800">Setelah disimpan, konten akan berstatus <strong>Menunggu
-                                    Sinkronisasi</strong>. Sinkronisasi otomatis ke Qdrant akan tersedia setelah Django
-                                API terhubung.</p>
+                            <p class="text-xs text-brand-800">Konten akan dikirim ke Django untuk diproses dan disimpan ke
+                                Qdrant.</p>
                         </div>
 
                     </div>
