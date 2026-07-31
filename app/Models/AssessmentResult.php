@@ -13,7 +13,7 @@ class AssessmentResult extends Model
 
     protected $fillable = [
         'id', 'application_id', 'input_by_hr_id',
-        'psychotest_score', 'technical_score',
+        'psychotest_score', 'disc_type', 'technical_score',
         'hr_notes', 'test_date',
     ];
 

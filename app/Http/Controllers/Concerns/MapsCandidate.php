@@ -77,7 +77,9 @@ trait MapsCandidate
             'stage'          => $stageMap[$app->stage_status] ?? 'Menunggu asesmen',
             'assessment'     => [
                 'psikotes'   => $assessment ? (int) $assessment->psychotest_score : null,
+                'disc'       => $assessment?->disc_type,
                 'teknis'     => $assessment ? (int) $assessment->technical_score : null,
+                'notes'      => $assessment?->hr_notes,
             ],
             'finalScore'     => $final ? (int) $final->final_score : null,
             'finalRank'      => $final?->final_rank,

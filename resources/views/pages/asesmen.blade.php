@@ -101,6 +101,15 @@
             </div>
 
             {{-- Form skor per kandidat --}}
+            @php
+                $showPsikotes    = ($position['weights']['Psikotes'] ?? 0) > 0;
+                $showTeknis      = ($position['weights']['Tes Teknis'] ?? 0) > 0;
+                $allScoresFilled = count($candidates) > 0 && collect($candidates)->every(function ($c) use ($showPsikotes, $showTeknis) {
+                    if ($showPsikotes && is_null($c['assessment']['psikotes'])) return false;
+                    if ($showTeknis && is_null($c['assessment']['teknis'])) return false;
+                    return true;
+                });
+            @endphp
             <div class="space-y-3">
                 @foreach ($candidates as $c)
                     @php
@@ -109,7 +118,7 @@
                             'Recommended' => 'info',
                             default => 'danger',
                         };
-                        $hasScores = !is_null($c['assessment']['psikotes']);
+                        $hasScores = !is_null($c['assessment']['psikotes']) || !is_null($c['assessment']['disc']);
                     @endphp
 
                     <div class="card overflow-hidden" id="kandidat-{{ $c['id'] }}">
@@ -135,7 +144,18 @@
                             <form method="POST" action="{{ route('page.asesmen.store', $c['id']) }}"
                                 x-data="{ loading: false }" @submit="loading = true">
                                 @csrf
-                                <div class="mb-4 grid gap-5 md:grid-cols-2">
+                                @php
+                                    $colCount  = ($showPsikotes ? 2 : 0) + ($showTeknis ? 1 : 0);
+                                    $gridClass = match ($colCount) {
+                                        3 => 'md:grid-cols-3',
+                                        2 => 'md:grid-cols-2',
+                                        default => 'md:grid-cols-1',
+                                    };
+                                @endphp
+
+                                @if ($colCount > 0)
+                                <div class="mb-4 grid gap-5 {{ $gridClass }}">
+                                    @if ($showPsikotes)
                                     <div>
                                         <label class="mb-1.5 block text-sm font-medium text-ink">Skor Psikotes <span
                                                 class="text-ink-soft/60">(0–100)</span></label>
@@ -145,6 +165,25 @@
                                             placeholder="Belum diisi">
                                     </div>
                                     <div>
+                                        <label class="mb-1.5 block text-sm font-medium text-ink">Tipe DISC</label>
+                                        <select name="disc_type"
+                                            class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                                            <option value="">— Belum diisi —</option>
+                                            <optgroup label="Single Dominant">
+                                                @foreach (['D','I','S','C'] as $opt)
+                                                    <option value="{{ $opt }}" @selected($c['assessment']['disc'] === $opt)>{{ $opt }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                            <optgroup label="Dual Dominant">
+                                                @foreach (['DI','DC','DS','ID','IS','IC','SD','SI','SC','CD','CI','CS'] as $opt)
+                                                    <option value="{{ $opt }}" @selected($c['assessment']['disc'] === $opt)>{{ $opt }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    @endif
+                                    @if ($showTeknis)
+                                    <div>
                                         <label class="mb-1.5 block text-sm font-medium text-ink">Skor Tes Teknis <span
                                                 class="text-ink-soft/60">(0–100)</span></label>
                                         <input type="number" step="0.01" min="0" max="100"
@@ -152,6 +191,16 @@
                                             class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
                                             placeholder="Belum diisi">
                                     </div>
+                                    @endif
+                                </div>
+                                @endif
+
+                                <div class="mb-4">
+                                    <label class="mb-1.5 block text-sm font-medium text-ink">Catatan HR <span
+                                            class="text-ink-soft/60">(opsional)</span></label>
+                                    <textarea name="hr_notes" rows="2"
+                                        class="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                                        placeholder="Deskripsi hasil DISC, observasi lain, dll.">{{ $c['assessment']['notes'] ?? '' }}</textarea>
                                 </div>
 
                                 <div class="flex items-center justify-end">
@@ -170,13 +219,25 @@
             </div>
 
             <div
-                class="mt-4 flex items-center justify-between rounded-xl border border-dashed border-brand-200 bg-brand-50/60 p-4">
-                <p class="text-sm font-medium text-ink">Semua skor <span
-                        class="font-bold">{{ $position['title'] }}</span> telah diinput?</p>
-                <a href="{{ route('page.ranking-akhir', ['posisi' => $position['key']]) }}"
-                    class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-400 px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-brand-500">
-                    <x-icon name="refresh" class="h-4 w-4" /> Picu AI Scoring Final
-                </a>
+                class="mt-4 flex items-center justify-between rounded-xl border border-dashed {{ $allScoresFilled ? 'border-brand-200 bg-brand-50/60' : 'border-line bg-surface' }} p-4">
+                <div>
+                    <p class="text-sm font-medium text-ink">Semua skor <span
+                            class="font-bold">{{ $position['title'] }}</span> telah diinput?</p>
+                    @if (!$allScoresFilled)
+                        <p class="mt-0.5 text-xs text-ink-soft">Lengkapi skor semua kandidat terlebih dahulu.</p>
+                    @endif
+                </div>
+                @if ($allScoresFilled)
+                    <a href="{{ route('page.ranking-akhir', ['posisi' => $position['key']]) }}"
+                        class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-400 px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-brand-500">
+                        <x-icon name="refresh" class="h-4 w-4" /> Picu AI Scoring Final
+                    </a>
+                @else
+                    <span
+                        class="inline-flex shrink-0 cursor-not-allowed items-center gap-2 rounded-xl bg-line px-4 py-2 text-sm font-semibold text-ink-soft">
+                        <x-icon name="refresh" class="h-4 w-4" /> Picu AI Scoring Final
+                    </span>
+                @endif
             </div>
         </section>
     @endif

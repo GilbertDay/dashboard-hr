@@ -65,29 +65,33 @@ class AsesmenController extends Controller
 
     public function store(\Illuminate\Http\Request $request, $applicationId)
     {
+        $discOptions = ['D','I','S','C','DI','DC','DS','ID','IS','IC','SD','SI','SC','CD','CI','CS'];
+
         $validated = $request->validate([
             'psychotest_score' => 'nullable|numeric|min:0|max:100',
+            'disc_type'        => 'nullable|in:' . implode(',', $discOptions),
             'technical_score'  => 'nullable|numeric|min:0|max:100',
+            'hr_notes'         => 'nullable|string|max:2000',
         ]);
+
+        $payload = [
+            'input_by_hr_id'   => auth()->id(),
+            'psychotest_score' => $validated['psychotest_score'],
+            'disc_type'        => $validated['disc_type'] ?? null,
+            'technical_score'  => $validated['technical_score'],
+            'hr_notes'         => $validated['hr_notes'] ?? null,
+            'test_date'        => now(),
+        ];
 
         $result = \App\Models\AssessmentResult::where('application_id', $applicationId)->first();
 
         if ($result) {
-            $result->update([
-                'input_by_hr_id'   => auth()->id(),
-                'psychotest_score' => $validated['psychotest_score'],
-                'technical_score'  => $validated['technical_score'],
-                'test_date'        => now(),
-            ]);
+            $result->update($payload);
         } else {
-            \App\Models\AssessmentResult::create([
-                'id'               => \Illuminate\Support\Str::uuid()->toString(),
-                'application_id'   => $applicationId,
-                'input_by_hr_id'   => auth()->id(),
-                'psychotest_score' => $validated['psychotest_score'],
-                'technical_score'  => $validated['technical_score'],
-                'test_date'        => now(),
-            ]);
+            \App\Models\AssessmentResult::create(array_merge($payload, [
+                'id'             => \Illuminate\Support\Str::uuid()->toString(),
+                'application_id' => $applicationId,
+            ]));
         }
 
         $app = Application::with(['candidate', 'position'])->find($applicationId);
