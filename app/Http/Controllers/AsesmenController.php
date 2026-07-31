@@ -87,7 +87,7 @@ class AsesmenController extends Controller
 
     public function store(Request $request, $applicationId)
     {
-        $discOptions = ['D','I','S','C','DI','DC','DS','ID','IS','IC','SD','SI','SC','CD','CI','CS'];
+        $discOptions = ['D', 'I', 'S', 'C', 'DI', 'DC', 'DS', 'ID', 'IS', 'IC', 'SD', 'SI', 'SC', 'CD', 'CI', 'CS'];
 
         $validated = $request->validate([
             'psychotest_score' => 'nullable|numeric|min:0|max:100',
@@ -116,7 +116,6 @@ class AsesmenController extends Controller
             ]));
         }
 
-        // Invalidate active final result — candidate re-enters scoring queue
         FinalResult::where('application_id', $applicationId)
             ->where('status_active', true)
             ->update(['status_active' => false]);
@@ -139,34 +138,37 @@ class AsesmenController extends Controller
 
         $slug = $validated['posisi'];
 
-        $updated = Application::whereHas('position', fn($q) => $q->where('slug', $slug))
-            ->where('stage_status', 'assessment')
-            ->update(['stage_status' => 'final_scoring']);
+        $position  = \App\Models\Position::where('slug', $slug)->firstOrFail();
+        $djangoUrl = rtrim(config('app.django_url'), '/');
 
-        if ($updated === 0) {
+        $readyCount = Application::whereHas('position', fn($q) => $q->where('slug', $slug))
+            ->where('stage_status', 'assessment')
+            ->count();
+
+        if ($readyCount === 0) {
             return redirect()
                 ->route('page.asesmen', ['posisi' => $slug])
                 ->with('warning', 'Tidak ada kandidat yang siap untuk di-scoring.');
         }
 
-        $position  = \App\Models\Position::where('slug', $slug)->firstOrFail();
-        $djangoUrl = rtrim(config('app.django_url', env('DJANGO_URL', 'http://localhost:8000')), '/');
-
+        // Call Django first — Django reads stage_status=assessment from DB
         try {
-            $response = Http::timeout(30)->post("{$djangoUrl}/api/final-scoring/position/{$position->id}");
+            $url = "{$djangoUrl}/api/final-scoring/position/{$position->id}";
+            $response = Http::timeout(30)->post($url);
 
             if (! in_array($response->status(), [200, 202])) {
-                throw new \RuntimeException("HTTP {$response->status()}");
+                throw new \RuntimeException("HTTP {$response->status()}: " . substr($response->body(), 0, 200));
             }
         } catch (\Exception $e) {
-            Application::whereHas('position', fn($q) => $q->where('slug', $slug))
-                ->where('stage_status', 'final_scoring')
-                ->update(['stage_status' => 'assessment']);
-
             return redirect()
                 ->route('page.asesmen', ['posisi' => $slug])
                 ->with('warning', 'Gagal menghubungi server AI. Silakan coba lagi. (' . $e->getMessage() . ')');
         }
+
+        // Django acknowledged — mark candidates as processing
+        $updated = Application::whereHas('position', fn($q) => $q->where('slug', $slug))
+            ->where('stage_status', 'assessment')
+            ->update(['stage_status' => 'final_scoring']);
 
         LogsActivity::record('ranking-akhir', 'trigger', "Trigger AI Final Scoring posisi {$slug}: {$updated} kandidat", null, null);
 

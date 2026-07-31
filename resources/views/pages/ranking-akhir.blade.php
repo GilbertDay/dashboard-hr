@@ -142,37 +142,36 @@
                         $catLabel = $c['finalCategory'] ?? 'Belum dinilai';
                     @endphp
                     <div class="card overflow-hidden">
-                        <div class="flex items-center gap-4 border-b border-line px-5 py-4">
-                            <span class="font-display text-2xl font-semibold text-ink-soft/30">
-                                {{ $c['finalRank'] !== null ? '#' . $c['finalRank'] : '-' }}
-                            </span>
-                            <div
-                                class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 font-display text-base font-semibold text-brand-800">
-                                {{ $c['initials'] }}</div>
-                            <div class="min-w-0 flex-1">
-                                <p class="font-display font-semibold text-ink">{{ $c['name'] }}</p>
-                                <p class="text-xs text-ink-soft">{{ $c['education'] }} · {{ $c['experience'] }}</p>
-                            </div>
-                            <x-badge :variant="$catV" dot>{{ $catLabel }}</x-badge>
-                            @if ($c['finalScore'])
-                                <div class="text-right">
-                                    <p class="font-display text-2xl font-semibold text-ink">{{ $c['finalScore'] }}</p>
-                                    <p class="text-[11px] text-ink-soft">Skor Akhir</p>
+                        {{-- Header --}}
+                        <div class="flex items-start gap-4 p-5">
+                            <div class="flex flex-col items-center gap-1 pt-1">
+                                <span class="font-display text-sm font-semibold text-ink-soft">
+                                    {{ $c['finalRank'] !== null ? '#' . $c['finalRank'] : '-' }}
+                                </span>
+                                <div
+                                    class="grid h-12 w-12 place-items-center rounded-full bg-brand-100 font-display text-lg font-semibold text-brand-800">
+                                    {{ $c['initials'] }}
                                 </div>
-                            @endif
-                            <form method="POST" action="{{ route('asesmen.invalidate', $c['id']) }}" class="shrink-0">
-                                @csrf
-                                <button
-                                    type="submit"
-                                    class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft hover:bg-canvas hover:text-ink"
-                                    onclick="return confirm('Reset skor final {{ addslashes($c['name']) }}? Kandidat akan kembali ke antrian asesmen.')"
-                                >
-                                    <x-icon name="edit" class="h-3.5 w-3.5" /> Edit Skor
-                                </button>
-                            </form>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="font-display font-semibold text-ink">{{ $c['name'] }}</p>
+                                        <p class="mt-0.5 text-xs text-ink-soft">{{ $c['education'] }} ·
+                                            {{ $c['experience'] }}</p>
+                                        <div class="mt-2">
+                                            <x-badge :variant="$catV" dot>{{ $catLabel }}</x-badge>
+                                        </div>
+                                    </div>
+                                    @if ($c['finalScore'])
+                                        <x-score-ring :score="$c['finalScore']" label="SKOR AKHIR" :size="70" />
+                                    @endif
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="grid gap-5 p-5 lg:grid-cols-2">
+                        {{-- Body --}}
+                        <div class="grid gap-5 border-t border-line p-5 lg:grid-cols-2">
                             <div>
                                 <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-soft">Komponen
                                     Skor</p>
@@ -192,17 +191,19 @@
                                 </div>
                             </div>
 
-                            <div>
-                                <p
-                                    class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-700">
-                                    <x-icon name="sparkles" class="h-3.5 w-3.5" /> Reasoning Final
-                                </p>
-                                <p class="text-sm leading-relaxed text-ink-soft">
-                                    {{ $c['finalReasoning'] ?? 'Asesmen lanjutan belum selesai. Reasoning final akan tersedia setelah semua skor diinput dan AI Scoring dipicu.' }}
-                                </p>
+                            <div class="flex flex-col gap-3">
+                                <div>
+                                    <p
+                                        class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-700">
+                                        <x-icon name="sparkles" class="h-3.5 w-3.5" /> Reasoning Final
+                                    </p>
+                                    <p class="text-sm leading-relaxed text-ink-soft text-justify">
+                                        {{ $c['finalReasoning'] ?? 'Asesmen lanjutan belum selesai. Reasoning final akan tersedia setelah semua skor diinput dan AI Scoring dipicu.' }}
+                                    </p>
+                                </div>
                                 @if ($c['altPosition'])
                                     <div
-                                        class="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 px-3 py-2 text-xs">
+                                        class="flex items-center gap-2 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 px-3 py-2 text-xs">
                                         <x-icon name="target" class="h-3.5 w-3.5 text-brand-600" />
                                         <span class="text-ink-soft">Alternatif:</span>
                                         <span class="font-semibold text-brand-900">{{ $c['altPosition'] }}</span>
@@ -210,6 +211,15 @@
                                             match</span>
                                     </div>
                                 @endif
+                                <form method="POST" action="{{ route('asesmen.invalidate', $c['id']) }}"
+                                    class="mt-auto">
+                                    @csrf
+                                    <button type="submit"
+                                        class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft hover:bg-canvas hover:text-ink"
+                                        onclick="return confirm('Reset skor final {{ addslashes($c['name']) }}? Kandidat akan kembali ke antrian asesmen.')">
+                                        <x-icon name="edit" class="h-3.5 w-3.5" /> Edit Skor
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
