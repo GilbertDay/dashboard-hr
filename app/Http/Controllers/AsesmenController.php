@@ -19,23 +19,27 @@ class AsesmenController extends Controller
 
         // Mode 1: Tampilkan Daftar Posisi
         if (! $posFilter || $posFilter === 'all') {
-            $applications = $this->loadApplications(['activeFinalResult']);
+            $applications = $this->loadApplications();
             $groupedCounts = [];
+            $groupedProcessing = [];
+
             foreach ($applications as $app) {
-                if (!in_array($app->stage_status, ['assessment', 'final_scoring', 'completed'])) {
+                if (! in_array($app->stage_status, ['assessment', 'final_scoring'])) {
                     continue;
                 }
-                if ($app->activeFinalResult !== null) {
-                    continue;
+                $key = $app->position->slug;
+                if ($app->stage_status === 'assessment') {
+                    $groupedCounts[$key] = ($groupedCounts[$key] ?? 0) + 1;
+                } else {
+                    $groupedProcessing[$key] = ($groupedProcessing[$key] ?? 0) + 1;
                 }
-                $mapped = $this->mapCandidate($app);
-                $groupedCounts[$mapped['positionKey']] = ($groupedCounts[$mapped['positionKey']] ?? 0) + 1;
             }
 
             return view('pages.asesmen', [
-                'viewMode'      => 'index',
-                'positions'     => $this->loadPositions(),
-                'groupedCounts' => $groupedCounts,
+                'viewMode'          => 'index',
+                'positions'         => $this->loadPositions(),
+                'groupedCounts'     => $groupedCounts,
+                'groupedProcessing' => $groupedProcessing,
             ]);
         }
 
@@ -44,14 +48,11 @@ class AsesmenController extends Controller
             fn($q) => $q->whereHas('position', fn($q) => $q->where('slug', $posFilter))
         ];
 
-        $applications = $this->loadApplications(['activeFinalResult'], $wheres);
+        $applications = $this->loadApplications([], $wheres);
 
         $candidates = [];
         foreach ($applications as $app) {
-            if (!in_array($app->stage_status, ['assessment', 'final_scoring', 'completed'])) {
-                continue;
-            }
-            if ($app->activeFinalResult !== null) {
+            if (! in_array($app->stage_status, ['assessment', 'final_scoring'])) {
                 continue;
             }
             $candidates[] = $this->mapCandidate($app);
@@ -66,10 +67,21 @@ class AsesmenController extends Controller
             abort(404, 'Posisi tidak ditemukan');
         }
 
+        $showPsikotes  = ($position['weights']['Psikotes'] ?? 0) > 0;
+        $showTeknis    = ($position['weights']['Tes Teknis'] ?? 0) > 0;
+        $hasProcessing = collect($candidates)->contains(fn($c) => $c['stageStatus'] === 'final_scoring');
+        $canTrigger    = ! $hasProcessing && collect($candidates)->contains(function ($c) use ($showPsikotes, $showTeknis) {
+            return $c['stageStatus'] === 'assessment'
+                && (! $showPsikotes || ! is_null($c['assessment']['psikotes']))
+                && (! $showTeknis   || ! is_null($c['assessment']['teknis']));
+        });
+
         return view('pages.asesmen', [
-            'viewMode'   => 'detail',
-            'position'   => $position,
-            'candidates' => $candidates,
+            'viewMode'      => 'detail',
+            'position'      => $position,
+            'candidates'    => $candidates,
+            'hasProcessing' => $hasProcessing,
+            'canTrigger'    => $canTrigger,
         ]);
     }
 
@@ -122,45 +134,52 @@ class AsesmenController extends Controller
     public function triggerScoring(Request $request)
     {
         $validated = $request->validate([
-            'application_ids'   => 'required|array|min:1',
-            'application_ids.*' => 'required|string|exists:applications,id',
-            'posisi'            => 'required|string',
+            'posisi' => 'required|string',
         ]);
 
-        $djangoUrl = rtrim(config('app.django_url', env('DJANGO_URL', 'http://localhost:8000')), '/');
-        $failed = [];
+        $slug = $validated['posisi'];
 
-        foreach ($validated['application_ids'] as $appId) {
-            try {
-                $response = Http::timeout(30)->post("{$djangoUrl}/api/final-scoring/{$appId}");
+        $updated = Application::whereHas('position', fn($q) => $q->where('slug', $slug))
+            ->where('stage_status', 'assessment')
+            ->update(['stage_status' => 'final_scoring']);
 
-                if (! $response->successful()) {
-                    $failed[] = $appId;
-                } else {
-                    // Reset status_active in case Django upserted the existing inactive row
-                    FinalResult::where('application_id', $appId)
-                        ->update(['status_active' => true]);
-                }
-            } catch (\Exception $e) {
-                $failed[] = $appId;
-            }
+        if ($updated === 0) {
+            return redirect()
+                ->route('page.asesmen', ['posisi' => $slug])
+                ->with('warning', 'Tidak ada kandidat yang siap untuk di-scoring.');
         }
 
-        $successCount = count($validated['application_ids']) - count($failed);
-        LogsActivity::record('ranking-akhir', 'trigger', "Trigger AI Final Scoring: {$successCount} kandidat berhasil", null, null);
+        $position  = \App\Models\Position::where('slug', $slug)->firstOrFail();
+        $djangoUrl = rtrim(config('app.django_url', env('DJANGO_URL', 'http://localhost:8000')), '/');
 
-        $msg = $failed
-            ? "AI Scoring dipicu untuk {$successCount} kandidat. " . count($failed) . " gagal."
-            : "AI Scoring berhasil dipicu untuk {$successCount} kandidat.";
+        try {
+            $response = Http::timeout(30)->post("{$djangoUrl}/api/final-scoring/position/{$position->id}");
+
+            if (! in_array($response->status(), [200, 202])) {
+                throw new \RuntimeException("HTTP {$response->status()}");
+            }
+        } catch (\Exception $e) {
+            Application::whereHas('position', fn($q) => $q->where('slug', $slug))
+                ->where('stage_status', 'final_scoring')
+                ->update(['stage_status' => 'assessment']);
+
+            return redirect()
+                ->route('page.asesmen', ['posisi' => $slug])
+                ->with('warning', 'Gagal menghubungi server AI. Silakan coba lagi. (' . $e->getMessage() . ')');
+        }
+
+        LogsActivity::record('ranking-akhir', 'trigger', "Trigger AI Final Scoring posisi {$slug}: {$updated} kandidat", null, null);
 
         return redirect()
-            ->route('page.ranking-akhir', ['posisi' => $validated['posisi']])
-            ->with($failed ? 'warning' : 'success', $msg);
+            ->route('page.asesmen', ['posisi' => $slug])
+            ->with('info', "AI Scoring sedang diproses untuk {$updated} kandidat. Halaman ini akan diperbarui otomatis setelah selesai.");
     }
 
     public function invalidate(Request $request, $applicationId)
     {
         $app = Application::with(['candidate', 'position'])->findOrFail($applicationId);
+
+        $app->update(['stage_status' => 'assessment']);
 
         FinalResult::where('application_id', $applicationId)
             ->where('status_active', true)

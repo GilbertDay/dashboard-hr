@@ -9,13 +9,13 @@
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($positions as $pos)
                 @php
-                    $count = $groupedCounts[$pos['key']] ?? 0;
+                    $count      = $groupedCounts[$pos['key']] ?? 0;
+                    $processing = $groupedProcessing[$pos['key']] ?? 0;
                 @endphp
                 <div class="card flex flex-col p-5">
                     <div class="mb-4 flex flex-1 items-start justify-between gap-3">
                         <div>
-                            <h3 class="font-display text-lg font-semibold leading-tight text-ink">{{ $pos['title'] }}
-                            </h3>
+                            <h3 class="font-display text-lg font-semibold leading-tight text-ink">{{ $pos['title'] }}</h3>
                             <p class="mt-1 text-xs text-ink-soft">{{ $pos['department'] }}</p>
                         </div>
                         <div
@@ -24,12 +24,27 @@
                         </div>
                     </div>
 
-                    <div class="mb-5 shrink-0">
-                        <div
-                            class="inline-flex items-center gap-1.5 rounded-full border border-success-200 bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
-                            <span class="h-1.5 w-1.5 rounded-full bg-success-500"></span>
-                            {{ $count }} kandidat menunggu skor
-                        </div>
+                    <div class="mb-5 flex shrink-0 flex-wrap gap-2">
+                        @if ($count > 0)
+                            <div
+                                class="inline-flex items-center gap-1.5 rounded-full border border-success-200 bg-success-50 px-2.5 py-1 text-[11px] font-semibold text-success-700">
+                                <span class="h-1.5 w-1.5 rounded-full bg-success-500"></span>
+                                {{ $count }} menunggu skor
+                            </div>
+                        @endif
+                        @if ($processing > 0)
+                            <div
+                                class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+                                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500"></span>
+                                {{ $processing }} sedang diproses AI
+                            </div>
+                        @endif
+                        @if ($count === 0 && $processing === 0)
+                            <div
+                                class="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] text-ink-soft">
+                                Tidak ada kandidat pending
+                            </div>
+                        @endif
                     </div>
 
                     <a href="{{ route('page.asesmen', ['posisi' => $pos['key']]) }}"
@@ -42,7 +57,7 @@
     @else
         {{-- Detail Mode --}}
         @php
-            $weightTotal = array_sum($position['weights']);
+            $weightTotal  = array_sum($position['weights']);
             $showPsikotes = ($position['weights']['Psikotes'] ?? 0) > 0;
             $showTeknis   = ($position['weights']['Tes Teknis'] ?? 0) > 0;
         @endphp
@@ -61,7 +76,7 @@
                 <div class="flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-1.5">
                     <span class="font-display text-sm font-semibold text-ink">{{ $position['title'] }}</span>
                     <span class="text-ink-soft/40">·</span>
-                    <span class="text-xs text-ink-soft">{{ count($candidates) }} kandidat menunggu skor</span>
+                    <span class="text-xs text-ink-soft">{{ count($candidates) }} kandidat</span>
                 </div>
                 <div class="flex-1 border-t border-line"></div>
             </div>
@@ -71,6 +86,14 @@
                     class="mb-4 flex items-center gap-2 rounded-xl border border-success-500/30 bg-success-50 px-4 py-3 text-sm text-success-700">
                     <x-icon name="check-circle" class="h-5 w-5 shrink-0" />
                     <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if (session('info'))
+                <div
+                    class="mb-4 flex items-center gap-2 rounded-xl border border-info-500/30 bg-info-50 px-4 py-3 text-sm text-info-700">
+                    <x-icon name="clock" class="h-5 w-5 shrink-0" />
+                    <span>{{ session('info') }}</span>
                 </div>
             @endif
 
@@ -110,129 +133,57 @@
                 </div>
             </div>
 
-            @php
-                $triggerableIds = collect($candidates)->filter(function($c) use ($showPsikotes, $showTeknis) {
-                    return (!$showPsikotes || !is_null($c['assessment']['psikotes'])) &&
-                           (!$showTeknis   || !is_null($c['assessment']['teknis']));
-                })->pluck('id')->values()->all();
-            @endphp
+            {{-- Kandidat cards --}}
+            <div class="space-y-3">
+                @foreach ($candidates as $c)
+                    @php
+                        $isProcessing = $c['stageStatus'] === 'final_scoring';
+                        $catV = match ($c['category']) {
+                            'Highly Recommended' => 'success',
+                            'Recommended' => 'info',
+                            default => 'danger',
+                        };
+                        $hasScores = !is_null($c['assessment']['psikotes']) || !is_null($c['assessment']['disc']);
+                        $colCount  = ($showPsikotes ? 2 : 0) + ($showTeknis ? 1 : 0);
+                        $gridClass = match ($colCount) {
+                            3 => 'md:grid-cols-3',
+                            2 => 'md:grid-cols-2',
+                            default => 'md:grid-cols-1',
+                        };
+                        $initPsikotes = $c['assessment']['psikotes'] ?? '';
+                        $initTeknis   = $c['assessment']['teknis'] ?? '';
+                    @endphp
 
-            {{-- Selection state wrapper --}}
-            <div
-                x-data="{
-                    selected: [],
-                    triggerableIds: {{ json_encode($triggerableIds) }},
-                    toggle(id) {
-                        if (this.selected.includes(id)) {
-                            this.selected = this.selected.filter(i => i !== id);
-                        } else {
-                            this.selected.push(id);
-                        }
-                    },
-                    selectAll() {
-                        this.selected = [...this.triggerableIds];
-                    },
-                    clearAll() {
-                        this.selected = [];
-                    },
-                    isSelected(id) {
-                        return this.selected.includes(id);
-                    },
-                    get allSelected() {
-                        return this.triggerableIds.length > 0 && this.triggerableIds.every(id => this.selected.includes(id));
-                    },
-                    submitTrigger() {
-                        const form = document.getElementById('trigger-scoring-form');
-                        form.querySelectorAll('input[name=\'application_ids[]\']').forEach(el => el.remove());
-                        this.selected.forEach(id => {
-                            const input = document.createElement('input');
-                            input.type = 'hidden';
-                            input.name = 'application_ids[]';
-                            input.value = id;
-                            form.appendChild(input);
-                        });
-                        form.submit();
-                    },
-                    get canTrigger() { return this.selected.length > 0; }
-                }"
-            >
-
-                {{-- Select all bar --}}
-                @if (count($triggerableIds) > 0)
-                <div class="mb-3 flex items-center gap-3">
-                    <button
-                        type="button"
-                        x-on:click="allSelected ? clearAll() : selectAll()"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas"
-                    >
-                        <input type="checkbox" class="pointer-events-none h-3.5 w-3.5 rounded" x-bind:checked="allSelected" readonly>
-                        <span x-text="allSelected ? 'Batalkan Semua' : 'Pilih Semua'"></span>
-                    </button>
-                    <span class="text-xs text-ink-soft" x-show="selected.length > 0" x-text="selected.length + ' dari {{ count($triggerableIds) }} kandidat dipilih'"></span>
-                </div>
-                @endif
-
-                {{-- Kandidat cards --}}
-                <div class="space-y-3">
-                    @foreach ($candidates as $c)
-                        @php
-                            $catV = match ($c['category']) {
-                                'Highly Recommended' => 'success',
-                                'Recommended' => 'info',
-                                default => 'danger',
-                            };
-                            $hasScores = !is_null($c['assessment']['psikotes']) || !is_null($c['assessment']['disc']);
-                            $isTriggerable = (
-                                (!$showPsikotes || !is_null($c['assessment']['psikotes'])) &&
-                                (!$showTeknis   || !is_null($c['assessment']['teknis']))
-                            );
-                        @endphp
-
-                        <div class="card overflow-hidden" id="kandidat-{{ $c['id'] }}">
-                            <div class="flex items-center gap-4 border-b border-line px-5 py-4">
-                                {{-- Checkbox untuk trigger --}}
-                                <label
-                                    class="flex shrink-0 cursor-pointer items-center"
-                                    x-bind:class="'{{ $isTriggerable ? '' : 'opacity-30 cursor-not-allowed' }}'"
-                                    title="{{ $isTriggerable ? 'Pilih untuk AI Scoring' : 'Lengkapi skor terlebih dahulu' }}"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        {{ $isTriggerable ? '' : 'disabled' }}
-                                        x-bind:checked="isSelected('{{ $c['id'] }}')"
-                                        x-on:change="toggle('{{ $c['id'] }}')"
-                                        class="h-4 w-4 rounded border-line text-brand-500 focus:ring-brand-300"
-                                    >
-                                </label>
-
-                                <div
-                                    class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 font-display text-base font-semibold text-brand-800">
-                                    {{ $c['initials'] }}</div>
-                                <div class="min-w-0 flex-1">
-                                    <p class="font-display font-semibold text-ink">{{ $c['name'] }}</p>
-                                    <p class="text-xs text-ink-soft">{{ $c['education'] }} · {{ $c['experience'] }} · CV
-                                        Match: <span class="font-semibold text-ink">{{ $c['cvScore'] }}</span></p>
-                                </div>
-                                <x-badge :variant="$catV" dot>{{ $c['category'] }}</x-badge>
-                                @if ($hasScores)
-                                    <x-badge variant="success"><x-icon name="check" class="h-3 w-3" /> Skor
-                                        tersimpan</x-badge>
-                                @else
-                                    <x-badge variant="neutral">Menunggu input</x-badge>
-                                @endif
+                    <div class="card overflow-hidden {{ $isProcessing ? 'opacity-60' : '' }}" id="kandidat-{{ $c['id'] }}">
+                        <div class="flex items-center gap-4 border-b border-line px-5 py-4">
+                            <div
+                                class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 font-display text-base font-semibold text-brand-800">
+                                {{ $c['initials'] }}</div>
+                            <div class="min-w-0 flex-1">
+                                <p class="font-display font-semibold text-ink">{{ $c['name'] }}</p>
+                                <p class="text-xs text-ink-soft">{{ $c['education'] }} · {{ $c['experience'] }} · CV
+                                    Match: <span class="font-semibold text-ink">{{ $c['cvScore'] }}</span></p>
                             </div>
+                            <x-badge :variant="$catV" dot>{{ $c['category'] }}</x-badge>
+                            @if ($isProcessing)
+                                <x-badge variant="neutral">
+                                    <span class="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500"></span>
+                                    Sedang diproses AI
+                                </x-badge>
+                            @elseif ($hasScores)
+                                <x-badge variant="success"><x-icon name="check" class="h-3 w-3" /> Skor tersimpan</x-badge>
+                            @else
+                                <x-badge variant="neutral">Menunggu input</x-badge>
+                            @endif
+                        </div>
 
+                        @if ($isProcessing)
+                            <div class="flex items-center gap-3 bg-brand-50/50 px-5 py-4 text-sm text-brand-700">
+                                <x-icon name="sparkles" class="h-4 w-4 shrink-0" />
+                                <span>AI sedang menghitung skor final untuk kandidat ini. Refresh halaman setelah beberapa saat.</span>
+                            </div>
+                        @else
                             <div class="border-t border-line bg-surface p-5">
-                                @php
-                                    $colCount  = ($showPsikotes ? 2 : 0) + ($showTeknis ? 1 : 0);
-                                    $gridClass = match ($colCount) {
-                                        3 => 'md:grid-cols-3',
-                                        2 => 'md:grid-cols-2',
-                                        default => 'md:grid-cols-1',
-                                    };
-                                    $initPsikotes = $c['assessment']['psikotes'] ?? '';
-                                    $initTeknis   = $c['assessment']['teknis'] ?? '';
-                                @endphp
                                 <form method="POST" action="{{ route('page.asesmen.store', $c['id']) }}"
                                     x-data="{
                                         loading: false,
@@ -323,38 +274,46 @@
                                     </div>
                                 </form>
                             </div>
-                        </div>
-                    @endforeach
-                </div>
-
-                {{-- Trigger AI Scoring --}}
-                <div
-                    class="mt-4 flex items-center justify-between rounded-xl border border-dashed p-4 transition-colors"
-                    x-bind:class="canTrigger ? 'border-brand-200 bg-brand-50/60' : 'border-line bg-surface'"
-                >
-                    <div>
-                        <p class="text-sm font-medium text-ink">
-                            <span x-text="selected.length > 0 ? selected.length + ' kandidat dipilih' : 'Pilih kandidat untuk AI Scoring'"></span>
-                        </p>
-                        <p class="mt-0.5 text-xs text-ink-soft" x-show="!canTrigger">Centang kandidat yang skornya sudah lengkap.</p>
+                        @endif
                     </div>
-                    <button
-                        type="button"
-                        x-bind:disabled="!canTrigger"
-                        x-on:click="submitTrigger()"
-                        class="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                        x-bind:class="canTrigger ? 'bg-brand-400 text-ink hover:bg-brand-500' : 'bg-line text-ink-soft'"
-                    >
-                        <x-icon name="sparkles" class="h-4 w-4" /> Picu AI Scoring Final
-                    </button>
-                </div>
+                @endforeach
             </div>
 
-            {{-- Hidden trigger form (not nested, injected by Alpine before submit) --}}
-            <form id="trigger-scoring-form" method="POST" action="{{ route('asesmen.trigger-scoring') }}" class="hidden">
-                @csrf
-                <input type="hidden" name="posisi" value="{{ $position['key'] }}">
-            </form>
+            {{-- Trigger AI Scoring per Posisi --}}
+            <div class="mt-4 rounded-xl border p-4 transition-colors
+                {{ $hasProcessing ? 'border-brand-200 bg-brand-50/60' : ($canTrigger ? 'border-brand-200 bg-brand-50/60' : 'border-line bg-surface') }}">
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        @if ($hasProcessing)
+                            <p class="text-sm font-medium text-brand-800">AI Scoring sedang berjalan...</p>
+                            <p class="mt-0.5 text-xs text-brand-600">Tunggu hingga proses selesai sebelum memicu ulang.</p>
+                        @elseif ($canTrigger)
+                            <p class="text-sm font-medium text-ink">Siap untuk AI Scoring Final</p>
+                            <p class="mt-0.5 text-xs text-ink-soft">Semua kandidat dengan skor lengkap akan diproses sekaligus.</p>
+                        @else
+                            <p class="text-sm font-medium text-ink-soft">Belum siap untuk AI Scoring</p>
+                            <p class="mt-0.5 text-xs text-ink-soft">Lengkapi skor semua kandidat terlebih dahulu.</p>
+                        @endif
+                    </div>
+                    <form method="POST" action="{{ route('asesmen.trigger-scoring') }}" class="shrink-0">
+                        @csrf
+                        <input type="hidden" name="posisi" value="{{ $position['key'] }}">
+                        <button
+                            type="submit"
+                            {{ ($hasProcessing || ! $canTrigger) ? 'disabled' : '' }}
+                            class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40
+                                {{ $hasProcessing ? 'bg-brand-200 text-brand-700 cursor-not-allowed' : ($canTrigger ? 'bg-brand-400 text-ink hover:bg-brand-500' : 'bg-line text-ink-soft') }}"
+                            {{ $canTrigger ? "onclick=\"return confirm('Picu AI Final Scoring untuk semua kandidat di posisi ini yang skornya sudah lengkap?')\"" : '' }}
+                        >
+                            @if ($hasProcessing)
+                                <x-icon name="refresh" class="h-4 w-4 animate-spin" /> Sedang Diproses...
+                            @else
+                                <x-icon name="sparkles" class="h-4 w-4" /> Picu AI Scoring Final
+                            @endif
+                        </button>
+                    </form>
+                </div>
+            </div>
         </section>
     @endif
 
