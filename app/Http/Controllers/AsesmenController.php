@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\MapsCandidate;
-use App\Jobs\TriggerFinalScoringJob;
 use App\Models\Application;
 use App\Models\FinalResult;
 use App\Support\LogsActivity;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class AsesmenController extends Controller
 {
@@ -127,22 +127,35 @@ class AsesmenController extends Controller
             'posisi'            => 'required|string',
         ]);
 
-        $apps = Application::with(['candidate'])
-            ->whereIn('id', $validated['application_ids'])
-            ->get()
-            ->keyBy('id');
+        $djangoUrl = rtrim(config('app.django_url', env('DJANGO_URL', 'http://localhost:8000')), '/');
+        $failed = [];
 
         foreach ($validated['application_ids'] as $appId) {
-            $name = $apps[$appId]?->candidate?->full_name ?? $appId;
-            TriggerFinalScoringJob::dispatch($appId, $name);
+            try {
+                $response = Http::timeout(30)->post("{$djangoUrl}/api/final-scoring/{$appId}");
+
+                if (! $response->successful()) {
+                    $failed[] = $appId;
+                } else {
+                    // Reset status_active in case Django upserted the existing inactive row
+                    FinalResult::where('application_id', $appId)
+                        ->update(['status_active' => true]);
+                }
+            } catch (\Exception $e) {
+                $failed[] = $appId;
+            }
         }
 
-        $count = count($validated['application_ids']);
-        LogsActivity::record('ranking-akhir', 'trigger', "Trigger AI Final Scoring: {$count} kandidat dikirim ke queue", null, null);
+        $successCount = count($validated['application_ids']) - count($failed);
+        LogsActivity::record('ranking-akhir', 'trigger', "Trigger AI Final Scoring: {$successCount} kandidat berhasil", null, null);
+
+        $msg = $failed
+            ? "AI Scoring dipicu untuk {$successCount} kandidat. " . count($failed) . " gagal."
+            : "AI Scoring berhasil dipicu untuk {$successCount} kandidat.";
 
         return redirect()
             ->route('page.ranking-akhir', ['posisi' => $validated['posisi']])
-            ->with('info', "AI Scoring sedang diproses untuk {$count} kandidat. Refresh halaman ini beberapa saat lagi untuk melihat hasil.");
+            ->with($failed ? 'warning' : 'success', $msg);
     }
 
     public function invalidate(Request $request, $applicationId)

@@ -21,14 +21,6 @@
         </div>
     @endif
 
-    @if (session('info'))
-        <div
-            class="mb-4 flex items-center gap-2 rounded-xl border border-info-500/30 bg-info-50 px-4 py-3 text-sm text-info-700">
-            <x-icon name="clock" class="h-5 w-5 shrink-0" />
-            <span>{{ session('info') }}</span>
-        </div>
-    @endif
-
     @if (session('success'))
         <div
             class="mb-4 flex items-center gap-2 rounded-xl border border-success-500/30 bg-success-50 px-4 py-3 text-sm text-success-700">
