@@ -21,6 +21,22 @@
         </div>
     @endif
 
+    @if (session('success'))
+        <div
+            class="mb-4 flex items-center gap-2 rounded-xl border border-success-500/30 bg-success-50 px-4 py-3 text-sm text-success-700">
+            <x-icon name="check-circle" class="h-5 w-5 shrink-0" />
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if (session('warning'))
+        <div
+            class="mb-4 flex items-center gap-2 rounded-xl border border-warning-500/30 bg-warning-50 px-4 py-3 text-sm text-warning-700">
+            <x-icon name="alert-triangle" class="h-5 w-5 shrink-0" />
+            <span>{{ session('warning') }}</span>
+        </div>
+    @endif
+
     @if ($viewMode === 'index')
         <div class="mb-6">
             <p class="text-sm text-ink-soft">Pilih posisi untuk melihat hasil akhir dan rekomendasi
@@ -117,11 +133,13 @@
             <div class="space-y-3">
                 @foreach ($candidates as $c)
                     @php
-                        $catV = match ($c['finalCategory']) {
+                        $catV = match ($c['finalCategory'] ?? '') {
                             'Highly Recommended' => 'success',
                             'Recommended' => 'info',
-                            default => 'danger',
+                            'Not Recommended' => 'danger',
+                            default => 'neutral',
                         };
+                        $catLabel = $c['finalCategory'] ?? 'Belum dinilai';
                     @endphp
                     <div class="card overflow-hidden">
                         <div class="flex items-center gap-4 border-b border-line px-5 py-4">
@@ -135,13 +153,23 @@
                                 <p class="font-display font-semibold text-ink">{{ $c['name'] }}</p>
                                 <p class="text-xs text-ink-soft">{{ $c['education'] }} · {{ $c['experience'] }}</p>
                             </div>
-                            <x-badge :variant="$catV" dot>{{ $c['finalCategory'] }}</x-badge>
+                            <x-badge :variant="$catV" dot>{{ $catLabel }}</x-badge>
                             @if ($c['finalScore'])
                                 <div class="text-right">
                                     <p class="font-display text-2xl font-semibold text-ink">{{ $c['finalScore'] }}</p>
                                     <p class="text-[11px] text-ink-soft">Skor Akhir</p>
                                 </div>
                             @endif
+                            <form method="POST" action="{{ route('asesmen.invalidate', $c['id']) }}" class="shrink-0">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft hover:bg-canvas hover:text-ink"
+                                    onclick="return confirm('Reset skor final {{ addslashes($c['name']) }}? Kandidat akan kembali ke antrian asesmen.')"
+                                >
+                                    <x-icon name="edit" class="h-3.5 w-3.5" /> Edit Skor
+                                </button>
+                            </form>
                         </div>
 
                         <div class="grid gap-5 p-5 lg:grid-cols-2">
