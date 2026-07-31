@@ -80,10 +80,20 @@
 
     {{-- Actions --}}
     <div class="mt-4 flex items-center gap-2">
-        <button
-            class="inline-flex items-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90">
-            <x-icon name="check" class="h-4 w-4" /> Loloskan ke asesmen
-        </button>
+        @if (!in_array($c['stageStatus'] ?? 'screening', ['assessment', 'final_scoring', 'completed']))
+            <form method="POST" action="{{ route('applications.loloskan', $c['id']) }}">
+                @csrf
+                <button type="submit"
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90">
+                    <x-icon name="check" class="h-4 w-4" /> Loloskan ke asesmen
+                </button>
+            </form>
+        @else
+            <span
+                class="inline-flex items-center gap-1.5 rounded-xl bg-success-50 px-3.5 py-2 text-sm font-semibold text-success-700 ring-1 ring-inset ring-success-500/20">
+                <x-icon name="check" class="h-4 w-4" /> Sudah di asesmen
+            </span>
+        @endif
         <a href="{{ route('page.ranking-awal') }}"
             class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-canvas">
             Detail <x-icon name="arrow-right" class="h-4 w-4" />

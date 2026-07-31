@@ -141,26 +141,45 @@
                         </div>
 
                         <div class="border-t border-line bg-surface p-5">
+                            @php
+                                $colCount  = ($showPsikotes ? 2 : 0) + ($showTeknis ? 1 : 0);
+                                $gridClass = match ($colCount) {
+                                    3 => 'md:grid-cols-3',
+                                    2 => 'md:grid-cols-2',
+                                    default => 'md:grid-cols-1',
+                                };
+                                $initPsikotes = $c['assessment']['psikotes'] ?? '';
+                                $initTeknis   = $c['assessment']['teknis'] ?? '';
+                            @endphp
                             <form method="POST" action="{{ route('page.asesmen.store', $c['id']) }}"
-                                x-data="{ loading: false }" @submit="loading = true">
+                                x-data="{
+                                    loading: false,
+                                    psikotes: '{{ $initPsikotes }}',
+                                    teknis: '{{ $initTeknis }}',
+                                    get canSubmit() {
+                                        @if ($showPsikotes && $showTeknis)
+                                            return this.psikotes !== '' && this.teknis !== '';
+                                        @elseif ($showPsikotes)
+                                            return this.psikotes !== '';
+                                        @elseif ($showTeknis)
+                                            return this.teknis !== '';
+                                        @else
+                                            return true;
+                                        @endif
+                                    }
+                                }"
+                                @submit="loading = true">
                                 @csrf
-                                @php
-                                    $colCount  = ($showPsikotes ? 2 : 0) + ($showTeknis ? 1 : 0);
-                                    $gridClass = match ($colCount) {
-                                        3 => 'md:grid-cols-3',
-                                        2 => 'md:grid-cols-2',
-                                        default => 'md:grid-cols-1',
-                                    };
-                                @endphp
 
                                 @if ($colCount > 0)
                                 <div class="mb-4 grid gap-5 {{ $gridClass }}">
                                     @if ($showPsikotes)
                                     <div>
-                                        <label class="mb-1.5 block text-sm font-medium text-ink">Skor Psikotes <span
-                                                class="text-ink-soft/60">(0–100)</span></label>
+                                        <label class="mb-1.5 block text-sm font-medium text-ink">Skor Psikotes <span class="text-danger-500">*</span> <span class="text-ink-soft/60">(0–100)</span></label>
                                         <input type="number" step="0.01" min="0" max="100"
-                                            name="psychotest_score" value="{{ $c['assessment']['psikotes'] ?? '' }}"
+                                            name="psychotest_score" required
+                                            x-model="psikotes"
+                                            value="{{ $initPsikotes }}"
                                             class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
                                             placeholder="Belum diisi">
                                     </div>
@@ -184,10 +203,11 @@
                                     @endif
                                     @if ($showTeknis)
                                     <div>
-                                        <label class="mb-1.5 block text-sm font-medium text-ink">Skor Tes Teknis <span
-                                                class="text-ink-soft/60">(0–100)</span></label>
+                                        <label class="mb-1.5 block text-sm font-medium text-ink">Skor Tes Teknis <span class="text-danger-500">*</span> <span class="text-ink-soft/60">(0–100)</span></label>
                                         <input type="number" step="0.01" min="0" max="100"
-                                            name="technical_score" value="{{ $c['assessment']['teknis'] ?? '' }}"
+                                            name="technical_score" required
+                                            x-model="teknis"
+                                            value="{{ $initTeknis }}"
                                             class="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
                                             placeholder="Belum diisi">
                                     </div>
@@ -203,9 +223,16 @@
                                         placeholder="Deskripsi hasil DISC, observasi lain, dll.">{{ $c['assessment']['notes'] ?? '' }}</textarea>
                                 </div>
 
-                                <div class="flex items-center justify-end">
-                                    <button type="submit" x-bind:disabled="loading"
-                                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs text-ink-soft">
+                                        @if ($c['assessment']['updatedAt'])
+                                            Terakhir diperbarui: <span class="font-medium text-ink">{{ $c['assessment']['updatedAt']->diffForHumans() }}</span>
+                                        @else
+                                            Belum ada skor tersimpan
+                                        @endif
+                                    </p>
+                                    <button type="submit" x-bind:disabled="loading || !canSubmit"
+                                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-ink px-4 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-40">
                                         <span x-show="!loading" class="flex items-center gap-1.5"><x-icon
                                                 name="check" class="h-4 w-4" /> Simpan Skor</span>
                                         <span x-show="loading" x-cloak class="flex items-center gap-1.5"><x-icon

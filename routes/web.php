@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KnowledgeBaseController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PosisiController;
+use App\Http\Controllers\PromoteToAssessmentController;
 use App\Http\Controllers\RankingAkhirController;
 use App\Http\Controllers\RankingAwalController;
 use App\Http\Controllers\RekapController;
@@ -26,6 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('page.dashboard');
 
     Route::get('/ranking-awal', RankingAwalController::class)->name('page.ranking-awal');
+    Route::post('/applications/{applicationId}/loloskan', PromoteToAssessmentController::class)->name('applications.loloskan');
 
     Route::get('/asesmen', [AsesmenController::class, 'index'])->name('page.asesmen');
     Route::post('/asesmen/{applicationId}', [AsesmenController::class, 'store'])->name('page.asesmen.store');

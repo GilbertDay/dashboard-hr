@@ -80,6 +80,7 @@ trait MapsCandidate
                 'disc'       => $assessment?->disc_type,
                 'teknis'     => $assessment ? (int) $assessment->technical_score : null,
                 'notes'      => $assessment?->hr_notes,
+                'updatedAt'  => $assessment?->test_date,
             ],
             'finalScore'     => $final ? (int) $final->final_score : null,
             'finalRank'      => $final?->final_rank,
@@ -87,6 +88,7 @@ trait MapsCandidate
             'finalReasoning' => $final?->ai_final_reasoning,
             'altPosition'    => $altPos?->position?->name,
             'altScore'       => $altPos ? (int) $altPos->similarity_score : null,
+            'stageStatus'    => $app->stage_status,
         ];
     }
 

@@ -49,6 +49,14 @@ class RankingAwalController extends Controller
 
         $applications = $this->loadApplications([], $wheres);
 
+        // Auto-promote: cv_score >= 80 dan masih 'screening' langsung ke 'assessment'
+        foreach ($applications as $app) {
+            if ($app->stage_status === 'screening' && ($app->initialScreeningResult?->cv_match_score ?? 0) >= 80) {
+                $app->stage_status = 'assessment';
+                $app->save();
+            }
+        }
+
         $candidates = [];
         foreach ($applications as $app) {
             $mapped = $this->mapCandidate($app);

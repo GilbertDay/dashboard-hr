@@ -19,10 +19,11 @@ class AsesmenController extends Controller
             $applications = $this->loadApplications();
             $groupedCounts = [];
             foreach ($applications as $app) {
-                $mapped = $this->mapCandidate($app);
-                if ($mapped['category'] !== 'Not Recommended') {
-                    $groupedCounts[$mapped['positionKey']] = ($groupedCounts[$mapped['positionKey']] ?? 0) + 1;
+                if (!in_array($app->stage_status, ['assessment', 'final_scoring', 'completed'])) {
+                    continue;
                 }
+                $mapped = $this->mapCandidate($app);
+                $groupedCounts[$mapped['positionKey']] = ($groupedCounts[$mapped['positionKey']] ?? 0) + 1;
             }
 
             return view('pages.asesmen', [
@@ -41,10 +42,10 @@ class AsesmenController extends Controller
 
         $candidates = [];
         foreach ($applications as $app) {
-            $mapped = $this->mapCandidate($app);
-            if ($mapped['category'] !== 'Not Recommended') {
-                $candidates[] = $mapped;
+            if (!in_array($app->stage_status, ['assessment', 'final_scoring', 'completed'])) {
+                continue;
             }
+            $candidates[] = $this->mapCandidate($app);
         }
 
         usort($candidates, fn($a, $b) => ($a['rank'] ?? PHP_INT_MAX) <=> ($b['rank'] ?? PHP_INT_MAX));
@@ -76,9 +77,9 @@ class AsesmenController extends Controller
 
         $payload = [
             'input_by_hr_id'   => auth()->id(),
-            'psychotest_score' => $validated['psychotest_score'],
+            'psychotest_score' => $validated['psychotest_score'] ?? null,
             'disc_type'        => $validated['disc_type'] ?? null,
-            'technical_score'  => $validated['technical_score'],
+            'technical_score'  => $validated['technical_score'] ?? null,
             'hr_notes'         => $validated['hr_notes'] ?? null,
             'test_date'        => now(),
         ];
