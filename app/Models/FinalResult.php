@@ -17,13 +17,14 @@ class FinalResult extends Model
         'threshold_failed', 'failed_components',
         'ai_final_reasoning', 'component_score_breakdown',
         'is_overridden', 'overridden_by_hr_id', 'override_reason',
-        'evaluated_at', 'overridden_at',
+        'evaluated_at', 'overridden_at', 'status_active',
     ];
 
     protected $casts = [
         'final_score' => 'decimal:2',
         'threshold_failed' => 'boolean',
         'is_overridden' => 'boolean',
+        'status_active' => 'boolean',
         'failed_components' => 'array',
         'component_score_breakdown' => 'array',
         'evaluated_at' => 'datetime',

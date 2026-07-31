@@ -47,6 +47,12 @@ class Application extends Model
         return $this->hasOne(FinalResult::class, 'application_id');
     }
 
+    public function activeFinalResult()
+    {
+        return $this->hasOne(FinalResult::class, 'application_id')
+            ->where('status_active', true);
+    }
+
     public function alternativePositions()
     {
         return $this->hasMany(AlternativePosition::class, 'application_id');
