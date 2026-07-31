@@ -212,15 +212,22 @@
                                             match</span>
                                     </div>
                                 @endif
-                                <form method="POST" action="{{ route('asesmen.invalidate', $c['id']) }}"
-                                    class="mt-auto">
-                                    @csrf
-                                    <button type="button"
-                                        class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft hover:bg-canvas hover:text-ink"
-                                        @click="confirmName = '{{ addslashes($c['name']) }}'; pendingForm = $el.closest('form'); confirmOpen = true">
-                                        <x-icon name="edit" class="h-3.5 w-3.5" /> Edit Skor
-                                    </button>
-                                </form>
+                                <div class="mt-auto flex items-end justify-between gap-3">
+                                    <form method="POST" action="{{ route('asesmen.invalidate', $c['id']) }}">
+                                        @csrf
+                                        <button type="button"
+                                            class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft hover:bg-canvas hover:text-ink"
+                                            @click="confirmName = '{{ addslashes($c['name']) }}'; pendingForm = $el.closest('form'); confirmOpen = true">
+                                            <x-icon name="edit" class="h-3.5 w-3.5" /> Edit Skor
+                                        </button>
+                                    </form>
+                                    @if ($c['evaluatedAt'])
+                                        <span class="flex items-center gap-1 text-[10px] text-ink-soft/60">
+                                            <x-icon name="clock" class="h-3 w-3" />
+                                            {{ $c['evaluatedAt']->format('d M Y, H:i') }}
+                                        </span>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </div>

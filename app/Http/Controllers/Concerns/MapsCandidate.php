@@ -89,6 +89,7 @@ trait MapsCandidate
             'altPosition'    => $altPos?->position?->name,
             'altScore'       => $altPos ? (int) $altPos->similarity_score : null,
             'stageStatus'    => $app->stage_status,
+            'evaluatedAt'    => $final?->evaluated_at ? \Carbon\Carbon::parse($final->evaluated_at) : null,
         ];
     }
 

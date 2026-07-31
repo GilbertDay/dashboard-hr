@@ -67,6 +67,10 @@
                 class="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
                 <x-icon name="arrow-left" class="h-4 w-4" /> Kembali ke Daftar Posisi
             </a>
+            <a href="{{ route('page.ranking-akhir', ['posisi' => $position['key']]) }}"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-canvas transition-colors hover:bg-ink/90">
+                <x-icon name="bar-chart-2" class="h-4 w-4" /> Lihat Ranking Akhir
+            </a>
         </div>
 
         <section class="mb-10">
