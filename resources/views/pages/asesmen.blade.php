@@ -110,16 +110,36 @@
                 </div>
             </div>
 
+            @php
+                $triggerableIds = collect($candidates)->filter(function($c) use ($showPsikotes, $showTeknis) {
+                    return (!$showPsikotes || !is_null($c['assessment']['psikotes'])) &&
+                           (!$showTeknis   || !is_null($c['assessment']['teknis']));
+                })->pluck('id')->values()->all();
+            @endphp
+
             {{-- Selection state wrapper --}}
             <div
                 x-data="{
                     selected: [],
+                    triggerableIds: {{ json_encode($triggerableIds) }},
                     toggle(id) {
                         if (this.selected.includes(id)) {
                             this.selected = this.selected.filter(i => i !== id);
                         } else {
                             this.selected.push(id);
                         }
+                    },
+                    selectAll() {
+                        this.selected = [...this.triggerableIds];
+                    },
+                    clearAll() {
+                        this.selected = [];
+                    },
+                    isSelected(id) {
+                        return this.selected.includes(id);
+                    },
+                    get allSelected() {
+                        return this.triggerableIds.length > 0 && this.triggerableIds.every(id => this.selected.includes(id));
                     },
                     submitTrigger() {
                         const form = document.getElementById('trigger-scoring-form');
@@ -136,6 +156,21 @@
                     get canTrigger() { return this.selected.length > 0; }
                 }"
             >
+
+                {{-- Select all bar --}}
+                @if (count($triggerableIds) > 0)
+                <div class="mb-3 flex items-center gap-3">
+                    <button
+                        type="button"
+                        x-on:click="allSelected ? clearAll() : selectAll()"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas"
+                    >
+                        <input type="checkbox" class="pointer-events-none h-3.5 w-3.5 rounded" x-bind:checked="allSelected" readonly>
+                        <span x-text="allSelected ? 'Batalkan Semua' : 'Pilih Semua'"></span>
+                    </button>
+                    <span class="text-xs text-ink-soft" x-show="selected.length > 0" x-text="selected.length + ' dari {{ count($triggerableIds) }} kandidat dipilih'"></span>
+                </div>
+                @endif
 
                 {{-- Kandidat cards --}}
                 <div class="space-y-3">
@@ -164,6 +199,7 @@
                                     <input
                                         type="checkbox"
                                         {{ $isTriggerable ? '' : 'disabled' }}
+                                        x-bind:checked="isSelected('{{ $c['id'] }}')"
                                         x-on:change="toggle('{{ $c['id'] }}')"
                                         class="h-4 w-4 rounded border-line text-brand-500 focus:ring-brand-300"
                                     >
