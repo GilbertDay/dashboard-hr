@@ -1,4 +1,5 @@
 <x-app-layout title="Ranking Akhir" active="ranking-akhir" stage="Tahap 3 - Rekomendasi Final">
+<div x-data="{ confirmOpen: false, confirmName: '', pendingForm: null }">
 
     @if ($lastScoredAt)
         <div
@@ -214,9 +215,9 @@
                                 <form method="POST" action="{{ route('asesmen.invalidate', $c['id']) }}"
                                     class="mt-auto">
                                     @csrf
-                                    <button type="submit"
+                                    <button type="button"
                                         class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft hover:bg-canvas hover:text-ink"
-                                        onclick="return confirm('Reset skor final {{ addslashes($c['name']) }}? Kandidat akan kembali ke antrian asesmen.')">
+                                        @click="confirmName = '{{ addslashes($c['name']) }}'; pendingForm = $el.closest('form'); confirmOpen = true">
                                         <x-icon name="edit" class="h-3.5 w-3.5" /> Edit Skor
                                     </button>
                                 </form>
@@ -228,4 +229,42 @@
         </section>
     @endif
 
+    {{-- Confirm Reset Modal --}}
+    <div x-show="confirmOpen" x-cloak
+        class="fixed inset-0 z-50 flex items-center justify-center px-4"
+        @keydown.escape.window="confirmOpen = false">
+        <div class="absolute inset-0 bg-ink/50" @click="confirmOpen = false"></div>
+        <div class="relative w-full max-w-sm rounded-2xl border border-line bg-canvas p-6 shadow-2xl"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95">
+            <div class="mb-1 flex items-center gap-3">
+                <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-warning-50 text-warning-600 ring-1 ring-warning-200">
+                    <x-icon name="alert-triangle" class="h-4.5 w-4.5" />
+                </div>
+                <h3 class="font-display text-base font-semibold text-ink">Reset Skor Final?</h3>
+            </div>
+            <p class="mb-6 mt-3 text-sm leading-relaxed text-ink-soft">
+                Skor final <span class="font-semibold text-ink" x-text="confirmName"></span> akan dihapus.
+                Kandidat akan kembali ke antrian asesmen.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button type="button"
+                    class="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft hover:bg-canvas hover:text-ink"
+                    @click="confirmOpen = false">
+                    Batal
+                </button>
+                <button type="button"
+                    class="rounded-xl bg-danger-500 px-4 py-2 text-sm font-semibold text-white hover:bg-danger-700"
+                    @click="pendingForm.submit(); confirmOpen = false">
+                    Ya, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
 </x-app-layout>
