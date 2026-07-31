@@ -30,6 +30,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/applications/{applicationId}/loloskan', PromoteToAssessmentController::class)->name('applications.loloskan');
 
     Route::get('/asesmen', [AsesmenController::class, 'index'])->name('page.asesmen');
+    Route::post('/asesmen/trigger-scoring', [AsesmenController::class, 'triggerScoring'])->name('asesmen.trigger-scoring');
+    Route::post('/asesmen/{applicationId}/invalidate', [AsesmenController::class, 'invalidate'])->name('asesmen.invalidate');
     Route::post('/asesmen/{applicationId}', [AsesmenController::class, 'store'])->name('page.asesmen.store');
 
     Route::get('/ranking-akhir', RankingAkhirController::class)->name('page.ranking-akhir');
