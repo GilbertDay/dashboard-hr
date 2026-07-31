@@ -14,11 +14,15 @@ class RankingAkhirController extends Controller
 
         // Mode 1: Tampilkan Daftar Posisi
         if (! $posFilter || $posFilter === 'all') {
-            $applications = $this->loadApplications();
+            $applications = $this->loadApplications(['activeFinalResult']);
             $groupedStats = [];
             $lastScoredAt = null;
 
             foreach ($applications as $app) {
+                if ($app->activeFinalResult === null) {
+                    continue;
+                }
+
                 $mapped = $this->mapCandidate($app);
                 $key = $mapped['positionKey'];
 
@@ -33,8 +37,8 @@ class RankingAkhirController extends Controller
 
                 $groupedStats[$key]['total']++;
 
-                if ($app->finalResult?->evaluated_at) {
-                    $ts = \Carbon\Carbon::parse($app->finalResult->evaluated_at);
+                if ($app->activeFinalResult?->evaluated_at) {
+                    $ts = \Carbon\Carbon::parse($app->activeFinalResult->evaluated_at);
                     if (! $lastScoredAt || $ts->gt($lastScoredAt)) {
                         $lastScoredAt = $ts;
                     }
@@ -54,23 +58,26 @@ class RankingAkhirController extends Controller
             fn($q) => $q->whereHas('position', fn($q) => $q->where('slug', $posFilter))
         ];
 
-        $applications = $this->loadApplications([], $wheres);
+        $applications = $this->loadApplications(['activeFinalResult'], $wheres);
 
         $candidates = [];
         $lastScoredAt = null;
 
         foreach ($applications as $app) {
+            if ($app->activeFinalResult === null) {
+                continue;
+            }
+
             $candidates[] = $this->mapCandidate($app);
 
-            if ($app->finalResult?->evaluated_at) {
-                $ts = \Carbon\Carbon::parse($app->finalResult->evaluated_at);
+            if ($app->activeFinalResult?->evaluated_at) {
+                $ts = \Carbon\Carbon::parse($app->activeFinalResult->evaluated_at);
                 if (! $lastScoredAt || $ts->gt($lastScoredAt)) {
                     $lastScoredAt = $ts;
                 }
             }
         }
 
-        // Urutkan berdasarkan finalRank (ascending), fallback ke rank awal
         usort($candidates, fn($a, $b) =>
             ($a['finalRank'] ?? $a['rank'] ?? PHP_INT_MAX) <=> ($b['finalRank'] ?? $b['rank'] ?? PHP_INT_MAX)
         );

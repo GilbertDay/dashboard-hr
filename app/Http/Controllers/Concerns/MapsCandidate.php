@@ -12,7 +12,7 @@ trait MapsCandidate
         $cvProfile  = $app->cvProfile;
         $screening  = $app->initialScreeningResult;
         $assessment = $app->assessmentResult;
-        $final      = $app->finalResult;
+        $final      = $app->activeFinalResult;
         $altPos     = $app->alternativePositions->first();
 
         $words    = explode(' ', $app->candidate->full_name);
@@ -125,7 +125,7 @@ trait MapsCandidate
             'cvProfile',
             'initialScreeningResult',
             'assessmentResult',
-            'finalResult',
+            'activeFinalResult',
             'alternativePositions.position',
         ], $withs));
 
