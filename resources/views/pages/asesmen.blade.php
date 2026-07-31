@@ -110,10 +110,8 @@
                 </div>
             </div>
 
-            {{-- Trigger form wrapping all cards --}}
-            <form
-                method="POST"
-                action="{{ route('asesmen.trigger-scoring') }}"
+            {{-- Selection state wrapper --}}
+            <div
                 x-data="{
                     selected: [],
                     toggle(id) {
@@ -123,11 +121,21 @@
                             this.selected.push(id);
                         }
                     },
+                    submitTrigger() {
+                        const form = document.getElementById('trigger-scoring-form');
+                        form.querySelectorAll('input[name=\'application_ids[]\']').forEach(el => el.remove());
+                        this.selected.forEach(id => {
+                            const input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = 'application_ids[]';
+                            input.value = id;
+                            form.appendChild(input);
+                        });
+                        form.submit();
+                    },
                     get canTrigger() { return this.selected.length > 0; }
                 }"
             >
-                @csrf
-                <input type="hidden" name="posisi" value="{{ $position['key'] }}">
 
                 {{-- Kandidat cards --}}
                 <div class="space-y-3">
@@ -155,8 +163,6 @@
                                 >
                                     <input
                                         type="checkbox"
-                                        name="application_ids[]"
-                                        value="{{ $c['id'] }}"
                                         {{ $isTriggerable ? '' : 'disabled' }}
                                         x-on:change="toggle('{{ $c['id'] }}')"
                                         class="h-4 w-4 rounded border-line text-brand-500 focus:ring-brand-300"
@@ -297,14 +303,21 @@
                         <p class="mt-0.5 text-xs text-ink-soft" x-show="!canTrigger">Centang kandidat yang skornya sudah lengkap.</p>
                     </div>
                     <button
-                        type="submit"
+                        type="button"
                         x-bind:disabled="!canTrigger"
+                        x-on:click="submitTrigger()"
                         class="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                         x-bind:class="canTrigger ? 'bg-brand-400 text-ink hover:bg-brand-500' : 'bg-line text-ink-soft'"
                     >
                         <x-icon name="sparkles" class="h-4 w-4" /> Picu AI Scoring Final
                     </button>
                 </div>
+            </div>
+
+            {{-- Hidden trigger form (not nested, injected by Alpine before submit) --}}
+            <form id="trigger-scoring-form" method="POST" action="{{ route('asesmen.trigger-scoring') }}" class="hidden">
+                @csrf
+                <input type="hidden" name="posisi" value="{{ $position['key'] }}">
             </form>
         </section>
     @endif
